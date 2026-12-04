@@ -166,6 +166,7 @@
   .svcs{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px;font-size:14.5px}
   .svcs li{background:var(--brand-2);border-radius:10px;padding:6px 12px}
   .btn-zalo{background:var(--brand)!important;color:#fff}
+  /* nút mời chia sẻ FB */
   .sharebox{background:#eef3ff;border:1px solid #c9d6ff;border-radius:12px;padding:12px;margin:0 0 12px;text-align:center}
   .sharebox b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:8px;line-height:1.4}
   .sharebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
