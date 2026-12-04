@@ -166,6 +166,13 @@
   .svcs{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px;font-size:14.5px}
   .svcs li{background:var(--brand-2);border-radius:10px;padding:6px 12px}
   .btn-zalo{background:var(--brand)!important;color:#fff}
+  .sharebox{background:#eef3ff;border:1px solid #c9d6ff;border-radius:12px;padding:12px;margin:0 0 12px;text-align:center}
+  .sharebox b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:8px;line-height:1.4}
+  .sharebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .fbshare{background:#1877f2;color:#fff!important;font-weight:700;padding:10px 16px;border-radius:10px;font-size:15px}
+  .fbshare:hover{filter:brightness(1.08)}
+  .cpshare{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;word-break:break-all}
+  .sharebox small{display:block;color:var(--muted);font-size:12.5px;margin-top:8px}
   .svcmini{font-size:13px;color:var(--muted);background:var(--brand-2);border-radius:10px;padding:10px 12px;margin:12px 0 0;line-height:1.5}
   .svcmini a{color:var(--brand);font-weight:700;white-space:nowrap}
   .dcard .uses span{background:var(--warm-2)}

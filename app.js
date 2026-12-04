@@ -11,6 +11,8 @@
     if (a) gtag("event", "tai_tai_lieu", { link_url: a.href, page_title: document.title, page_location: location.href });
     if (e.target.closest && e.target.closest("[data-donate], #hdDonate")) gtag("event", "mo_ung_ho", { page_location: location.href });
     if (e.target.closest && e.target.closest("[data-service]")) gtag("event", "dat_dich_vu", { page_location: location.href });
+    var sh = e.target.closest && e.target.closest("[data-share]");
+    if (sh) gtag("event", "chia_se", { method: sh.dataset.share, page_location: location.href });
   });
 })();
 
@@ -752,11 +754,18 @@ function openDonate(dl) {
   if (dl) {
     $("#ovTitle").textContent = "☕ Trước khi tải, ủng hộ một ly cà phê nhé?";
     $("#ovSub").textContent = "Tài liệu luôn miễn phí. Mỗi đóng góp nhỏ giúp web duy trì và cập nhật thêm tài liệu mới.";
-    $("#ovAction").innerHTML = `<a class="dl" href="${esc(dl.url)}" target="_blank" rel="noopener" id="goDl">⬇ Tiếp tục tải xuống${dl.size ? `<small>${esc(dl.size)}</small>` : ""}</a>
+    const shareUrl = (document.querySelector('link[rel="canonical"]')||{}).href || (location.origin + location.pathname);
+    $("#ovAction").innerHTML = `<div class="sharebox"><b>📣 Thấy hữu ích? Chia sẻ để đồng nghiệp, bạn bè cùng tải miễn phí</b>
+        <div class="sharebtns"><a class="fbshare" data-share="facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener">Chia sẻ lên Facebook</a>
+        <button type="button" class="cpshare" data-share="copy" data-url="${esc(shareUrl)}">🔗 Chép link</button></div>
+        <small>Chia sẻ lên trang cá nhân hoặc nhóm giáo viên đều được. Không bắt buộc, bạn vẫn tải bình thường.</small></div>
+      <a class="dl" href="${esc(dl.url)}" target="_blank" rel="noopener" id="goDl">⬇ Tiếp tục tải xuống${dl.size ? `<small>${esc(dl.size)}</small>` : ""}</a>
       <span class="later">Chưa tiện ủng hộ cũng không sao — bạn vẫn tải bình thường 💚</span>
       ${/uc\?export=download/.test(dl.url) ? "" : `<p class="mtip">📱 Trên điện thoại: mở thư mục, bấm <b>⋮</b> cạnh tệp cần lấy → <b>Tải xuống</b> (hoặc mở bằng app Google Drive).</p>`}
       <p class="svcmini">🤝 Các bạn cũng có thể ủng hộ bằng cách nhờ nhóm hỗ trợ <b>SKKN, bài thi GVG, đề thi, game dạy học</b>: <a data-service href="${esc(CONFIG.serviceZalo)}" target="_blank" rel="noopener">Zalo ${esc(CONFIG.servicePhone)}</a></p>`;
     $("#goDl").addEventListener("click", () => setTimeout(closeDonate, 300));
+    const cp = $("#ovAction .cpshare");
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(cp.dataset.url); cp.textContent = "Đã chép ✓"; } catch { cp.textContent = cp.dataset.url; } setTimeout(() => cp.textContent = "🔗 Chép link", 2000); };
   } else {
     $("#ovTitle").textContent = "☕ Ủng hộ Kho Tài Liệu";
     $("#ovSub").textContent = "Chọn mức bạn muốn rồi quét mã bằng app ngân hàng bất kỳ — số tiền và nội dung được điền sẵn.";
