@@ -62,7 +62,7 @@ const EXAMS = [
   { key: "cambridge-yle", name: "Starters · Movers · Flyers", icon: "🧸", color: "#ffe6ef", desc: "Cambridge cho học sinh tiểu học" },
   { key: "luyen-nghe", name: "Luyện nghe", icon: "🎧", color: "#e0f4fb", desc: "File nghe, bài nghe chép chính tả, luyện nghe theo chủ đề" },
   { key: "ky-nang", name: "Ngữ pháp & kỹ năng", icon: "🔤", color: "#eef2f6", desc: "Ngữ pháp, từ vựng, đọc – viết dùng cho nhiều lớp" },
-  { key: "game-day-hoc", name: "Game dạy học PowerPoint", icon: "🎮", color: "#ffe6f4", desc: "Game khởi động, ôn tập, kiểm tra bài cũ — tải về, thay câu hỏi là dùng ngay" },
+  { key: "game-day-hoc", name: "Kho game dạy học", icon: "🎮", color: "#ffe6f4", desc: "Game trực tuyến chơi ngay trên máy chiếu và game PowerPoint tải về miễn phí — khởi động, ôn tập, kiểm tra bài cũ cho mọi tiết học" },
   { key: "giao-vien", name: "Dành cho giáo viên", icon: "👩‍🏫", color: "#e8f0e0", desc: "Giáo án, bài giảng PowerPoint, tài liệu chuyên môn" }
 ];
 
@@ -502,7 +502,7 @@ function introOf(d) {
 
 /* ---------- Header / footer ---------- */
 $("#logoName").textContent = CONFIG.siteName;
-$("#nav").innerHTML = `<a href="/#">Trang chủ</a><a href="/#cac-lop">Lớp 1–12</a><a href="/#chung-chi">Chứng chỉ</a><a href="/#thi-vao-10">Thi vào 10</a><a href="/#thpt-qg">Thi THPT</a><a href="/#dgnl">ĐGNL</a><a href="/#tsa">TSA</a><a href="/#game-day-hoc">Game</a><a href="/#giao-vien">Giáo viên</a>`;
+$("#nav").innerHTML = `<a href="/#">Trang chủ</a><a href="/#cac-lop">Lớp 1–12</a><a href="/#chung-chi">Chứng chỉ</a><a href="/#thi-vao-10">Thi vào 10</a><a href="/#thpt-qg">Thi THPT</a><a href="/#dgnl">ĐGNL</a><a href="/#tsa">TSA</a><a href="/#game-day-hoc">🎮 Game dạy học</a><a href="/#giao-vien">Giáo viên</a>`;
 $("#hdDonate").onclick = () => openDonate();
 $("#foot").innerHTML = `
   <div><h4>${esc(CONFIG.siteName)}</h4><p style="margin:0 0 8px">${esc(CONFIG.footer)}</p><p style="margin:0">Báo link hỏng / xin tài liệu: <b style="color:#fff">${esc(CONFIG.contact)}</b></p></div>
@@ -622,19 +622,42 @@ function viewCat(key) {
     <div class="crumb"><a href="/#">Trang chủ</a> › <a href="/#${isGrade ? "cac-lop" : "chung-chi"}">${esc(c.group)}</a> › ${esc(c.short)}</div>
     <div class="phead" style="background:${c.color}"><div class="ic">${c.icon}</div><div><h1>${esc(c.name)}</h1><p>${esc(c.desc)}</p></div></div>
     ${svcStrip()}
+    ${key === "game-day-hoc" ? gameHub() : ""}
     <div class="filters">
       ${isGrade ? `<div class="chips"><b>Chọn lớp:</b>${siblings}</div>` : ""}
       ${types.length > 1 ? `<div class="chips"><b>Loại:</b><button class="chip ${state.type==="all"?"on":""}" data-type="all">Tất cả</button>${types.map(t => `<button class="chip ${state.type===t?"on":""}" data-type="${t}">${TYPES[t].icon} ${esc(TYPES[t].name)}</button>`).join("")}</div>` : ""}
       ${series.length > 1 ? `<div class="chips"><b>Bộ sách:</b><button class="chip ${state.series==="all"?"on":""}" data-series="all">Tất cả</button>${series.map(s => `<button class="chip ${state.series===s?"on":""}" data-series="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
     </div>
-    <p style="color:var(--muted);margin:0 0 12px">${list.length} bộ tài liệu</p>
+    <p style="color:var(--muted);margin:0 0 12px">${list.length} ${key === "game-day-hoc" ? "game PowerPoint" : "bộ tài liệu"}</p>
     ${grid(list.slice(0, shown))}
     ${list.length > shown ? `<div style="text-align:center;margin:18px 0"><button class="chip on" id="more">Xem thêm ${Math.min(PAGE, list.length - shown)} bộ ↓</button></div>` : ""}
     ${donateBanner()}
   </div>`;
+  document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => document.getElementById(b.dataset.jump)?.scrollIntoView({ behavior: "smooth" }));
   document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { state.type = b.dataset.type; shown = PAGE; viewCat(key); });
   document.querySelectorAll("[data-series]").forEach(b => b.onclick = () => { state.series = b.dataset.series; shown = PAGE; viewCat(key); });
   const y = window.scrollY; $("#more")?.addEventListener("click", () => { shown += PAGE; viewCat(key); window.scrollTo(0, y); });
+}
+
+/* ---------- Kho game dạy học: 2 mục con ---------- */
+const ONLINE_GAMES = [
+  ["Trò chơi với bộ câu hỏi", [["zombie","🧟","Phòng thủ Zombie"],["wheel","🎡","Vòng quay may mắn"],["board","🔢","Bảng ô số"],["race","🏎️","Đua xe về đích"],["picture","🧩","Lật mảnh ghép"]]],
+  ["Đối kháng giữa các đội", [["tug","🪢","Kéo co"],["penalty","⚽","Đá luân lưu"],["balloon","🎈","Bắn bóng bay"],["snow","❄️","Ném tuyết giữ pháo đài"]]],
+  ["Kho báu và bí ẩn", [["treasure","💰","Truy tìm kho báu"],["ships","🚢","Tìm tàu ẩn"],["doors","🚪","Cửa bí ẩn"],["boxes","🎁","Hộp quà bí ẩn"]]],
+  ["Gọi tên và chia đội", [["duck","🦆","Đua vịt gọi tên"],["marble","🔮","Bi lăn gọi tên"],["rocket","🚀","Phóng tên lửa gọi tên"],["split","👥","Chia đội ngẫu nhiên"]]],
+  ["Từ vựng và câu", [["sentence","🔤","Sắp xếp câu"],["guess","❓","Đoán chữ bí mật"],["match","🔗","Ghép từ với nghĩa"],["sort","🗂️","Phân loại từ"]]]
+];
+function gameHub() {
+  const n = ONLINE_GAMES.reduce((a, g) => a + g[1].length, 0), nPpt = DOCS.filter(d => d.cat === "game-day-hoc").length;
+  const U = "/game/san-choi-lop-hoc";
+  return `<div class="ghub-jump"><button class="chip on" data-jump="muc-game-online">🕹️ Game trực tuyến (${n})</button><button class="chip" data-jump="muc-game-ppt">📊 Game PowerPoint (${nPpt})</button></div>
+  <section class="ghub" id="muc-game-online">
+    <div class="ghub-h"><div><h2>🕹️ Game trực tuyến – Sân chơi lớp học</h2>
+      <p>${n} trò chơi chạy ngay trên trình duyệt, không cần tải, không cần đăng nhập. Mở trên máy chiếu, chia đội và chơi; tự soạn bộ câu hỏi riêng cho từng bài (lưu trên máy của thầy cô).</p></div>
+      <a class="ghub-cta" href="${U}" target="_blank" rel="noopener">▶ Mở Sân chơi lớp học</a></div>
+    ${ONLINE_GAMES.map(([g, list]) => `<h3>${esc(g)}</h3><div class="ghub-grid">${list.map(([id, ic, nm]) => `<a class="ghub-g" href="${U}#choi-${id}" target="_blank" rel="noopener"><span>${ic}</span><b>${esc(nm)}</b></a>`).join("")}</div>`).join("")}
+  </section>
+  <h2 class="ghub-h2" id="muc-game-ppt">📊 Game PowerPoint – tải về, thay câu hỏi là dùng</h2>`;
 }
 
 /* ---------- Tìm kiếm ---------- */
@@ -797,7 +820,7 @@ function viewSupport() {
     ["🏆", "Bài thi Giáo viên giỏi", "Thiết kế tiến trình, hoạt động, phiếu học tập và bài giảng trình chiếu cho thi GVG các cấp.", "c2"],
     ["🖥️", "Bài giảng PowerPoint, E-learning", "Bài giảng điện tử đẹp, đúng sách Global Success và các bộ sách khác, có hiệu ứng, file nghe, trò chơi.", "c3"],
     ["📝", "Sáng kiến kinh nghiệm", "Hỗ trợ ý tưởng, khung, minh chứng và trình bày SKKN đúng mẫu, đúng thể thức.", "c4"],
-    ["🎮", "Game dạy học", "Game PowerPoint khởi động, ôn tập theo bài học thầy cô yêu cầu – thay câu hỏi dễ dàng.", "c5"],
+    ["🎮", "Game dạy học", "Game PowerPoint và game trực tuyến khởi động, ôn tập theo bài học thầy cô yêu cầu – thay câu hỏi dễ dàng.", "c5"],
     ["📑", "Bài dự thi theo quy định", "Bài dự thi, hồ sơ, sản phẩm theo yêu cầu các cuộc thi dành cho giáo viên và học sinh.", "c6"]
   ];
   const steps = [["💬", "Nhắn Zalo", "Gửi yêu cầu, mẫu và thời hạn."], ["🤝", "Trao đổi & báo giá", "Thống nhất nội dung, chi phí, thời gian."], ["✍️", "Gửi bản nháp", "Thầy cô góp ý, nhóm chỉnh sửa."], ["📦", "Bàn giao file gốc", "File Word / PowerPoint dễ chỉnh sửa."]];

@@ -431,3 +431,15 @@
 .lg-nav{display:flex;flex-wrap:wrap;gap:8px;max-width:860px;margin:0 0 40px}
 .lg-nav a{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--muted)}.lg-nav a.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media (max-width:760px){.lg-hero h1{font-size:26px}.lg-body{padding:20px 18px;font-size:15.5px}.lg-cards{grid-template-columns:1fr 1fr}}
+
+/* Kho game dạy học */
+.ghub-jump{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.ghub{background:linear-gradient(135deg,#1d1640,#2b1f5c);color:#fff;border-radius:18px;padding:20px;margin:0 0 22px}
+.ghub-h{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.ghub-h h2{margin:0 0 6px;font-size:22px}.ghub-h p{margin:0;max-width:640px;color:#d9d3ff;font-size:15px;line-height:1.5}
+.ghub-cta{background:#ffc83d;color:#1d1640;font-weight:800;padding:12px 18px;border-radius:12px;white-space:nowrap}
+.ghub h3{font-size:15px;margin:16px 0 8px;color:#ffc83d}
+.ghub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ghub-g{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;color:#fff;font-size:14px}
+.ghub-g:hover{background:rgba(255,255,255,.18)}.ghub-g span{font-size:22px}
+.ghub-h2{font-size:20px;margin:6px 0 10px;scroll-margin-top:80px}.ghub{scroll-margin-top:80px}
