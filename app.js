@@ -10,7 +10,7 @@
     var a = e.target.closest && e.target.closest("#goDl");
     if (a) gtag("event", "tai_tai_lieu", { link_url: a.href, page_title: document.title, page_location: location.href });
     if (e.target.closest && e.target.closest("[data-donate], #hdDonate")) gtag("event", "mo_ung_ho", { page_location: location.href });
-    if (e.target.closest && e.target.closest("[data-service]")) gtag("event", "dat_dich_vu", { page_location: location.href });
+    if (e.target.closest && e.target.closest("[data-service]")) gtag("event", "dat_dich_vu", { page_location: location.href, vi_tri: e.target.closest("[data-service]").dataset.pos || "khac" });
     var sh = e.target.closest && e.target.closest("[data-share]");
     if (sh) gtag("event", "chia_se", { method: sh.dataset.share, page_location: location.href });
   });
@@ -549,9 +549,17 @@ function donateBanner() {
     </div>
   </div>`;
 }
+const SVC_LIST = ["Sáng kiến kinh nghiệm (SKKN)", "Giáo án, bài giảng PPT ứng dụng AI – NLS", "Đề thi, đề kiểm tra kèm ma trận", "Game PowerPoint dạy học", "Bài dự thi GVG, bài thi theo yêu cầu"];
+function svcBanner(pos, compact) {
+  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${esc(CONFIG.serviceZalo)}" target="_blank" rel="noopener">
+    <div class="sb-l"><span class="sb-tag">NHẬN LÀM THEO YÊU CẦU</span>
+      <b class="sb-h">Hỗ trợ giáo viên – làm theo đúng yêu cầu của thầy cô</b>
+      <ul>${SVC_LIST.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="sb-cta"><small>Liên hệ Zalo</small><b>${esc(CONFIG.servicePhone)}</b><span>Bấm để nhắn ngay →</span></div></a>`;
+}
 function svcStrip() {
   return `<div class="svcstrip">
-    <div class="ss-t"><a href="/ho-tro-giao-vien"><b>🤝 Hỗ trợ giáo viên:</b></a> <span>SKKN</span><span>Bài thi GVG</span><span>Đề thi</span><span>Game dạy học</span><span>Bài dự thi</span></div>
+    <div class="ss-t"><a href="/ho-tro-giao-vien"><b>🤝 Hỗ trợ giáo viên:</b></a> <span>SKKN</span><span>Giáo án PPT AI – NLS</span><span>Bài thi GVG</span><span>Đề thi</span><span>Game dạy học</span><span>Bài dự thi</span></div>
     <div class="ss-b"><a class="ss-z" data-service href="${esc(CONFIG.serviceZalo)}" target="_blank" rel="noopener">💬 Zalo ${esc(CONFIG.servicePhone)}</a><button class="ss-d" data-donate>☕ Ủng hộ web</button></div>
   </div>`;
 }
@@ -622,6 +630,7 @@ function viewCat(key) {
     <div class="crumb"><a href="/#">Trang chủ</a> › <a href="/#${isGrade ? "cac-lop" : "chung-chi"}">${esc(c.group)}</a> › ${esc(c.short)}</div>
     <div class="phead" style="background:${c.color}"><div class="ic">${c.icon}</div><div><h1>${esc(c.name)}</h1><p>${esc(c.desc)}</p></div></div>
     ${svcStrip()}
+    ${svcBanner("danh-muc")}
     ${key === "game-day-hoc" ? gameHub() : ""}
     <div class="filters">
       ${isGrade ? `<div class="chips"><b>Chọn lớp:</b>${siblings}</div>` : ""}
@@ -685,6 +694,7 @@ function viewDoc(d) {
     <div class="crumb"><a href="/#">Trang chủ</a> › <a href="/#${d.cat}">${esc(c.short)}</a> › ${esc(t.name)}</div>
     <div class="phead" style="background:${c.color}"><div class="ic">${t.icon}</div>
       <div><h1>${esc(d.title)} <span class="vc" id="vc" title="Lượt xem thực tế">👁 <b>…</b> lượt xem</span></h1><p>${esc(c.name)} · ${esc(t.name)}${d.series ? " · " + esc(d.series) : ""}${d.date ? " · Cập nhật " + d.date.split("-").reverse().join("/") : ""}</p></div></div>
+    ${svcBanner("tai-lieu-dau")}
     <div class="cols">
       <div style="display:flex;flex-direction:column;gap:20px">
         <div class="panel intro"><h3>Giới thiệu</h3>${introOf(d)}</div>
@@ -704,6 +714,7 @@ function viewDoc(d) {
       </div></div>
     </div>
     ${related.length ? `<section class="block"><div class="sec-h"><h2>Tài liệu cùng mục</h2></div>${grid(related)}</section>` : ""}
+    ${svcBanner("tai-lieu-cuoi")}
   </div>`;
   makeQR($("#qrMini"), 86, 0);
   countView(d.id);
@@ -785,7 +796,7 @@ function openDonate(dl) {
       <a class="dl" href="${esc(dl.url)}" target="_blank" rel="noopener" id="goDl">⬇ Tiếp tục tải xuống${dl.size ? `<small>${esc(dl.size)}</small>` : ""}</a>
       <span class="later">Chưa tiện ủng hộ cũng không sao — bạn vẫn tải bình thường 💚</span>
       ${/uc\?export=download/.test(dl.url) ? "" : `<p class="mtip">📱 Trên điện thoại: mở thư mục, bấm <b>⋮</b> cạnh tệp cần lấy → <b>Tải xuống</b> (hoặc mở bằng app Google Drive).</p>`}
-      <p class="svcmini">🤝 Các bạn cũng có thể ủng hộ bằng cách nhờ nhóm hỗ trợ <b>SKKN, bài thi GVG, đề thi, game dạy học</b>: <a data-service href="${esc(CONFIG.serviceZalo)}" target="_blank" rel="noopener">Zalo ${esc(CONFIG.servicePhone)}</a></p>`;
+      ${svcBanner("popup-tai", true)}`;
     $("#goDl").addEventListener("click", () => setTimeout(closeDonate, 300));
     const cp = $("#ovAction .cpshare");
     cp.onclick = async () => { try { await navigator.clipboard.writeText(cp.dataset.url); cp.textContent = "Đã chép ✓"; } catch { cp.textContent = cp.dataset.url; } setTimeout(() => cp.textContent = "🔗 Chép link", 2000); };
@@ -1297,7 +1308,7 @@ route();
   }
   const _h = viewHome; viewHome = function (a) { _h(a); addPromo("#view .hero + .wrap", "afterbegin"); };
   const _c = viewCat; viewCat = function (k) { _c(k); addPromo("#view .phead", "afterend"); };
-  const _d = viewDoc; viewDoc = function (d) { _d(d); addPromo("#view .phead", "afterend"); };
+  const _d = viewDoc; viewDoc = function (d) { _d(d); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
   const _s = viewSearch; viewSearch = function () { _s(); addPromo("#view #sf2", "afterend"); };
 
   /* ---- Trang /tai-lieu-hot ---- */
