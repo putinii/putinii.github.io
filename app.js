@@ -1387,61 +1387,65 @@ route();
     api("hit", key, { keepalive: true }).then(n => { lsSet("dc_" + key, String(n)); if (cur === id) setDl(n); }).catch(() => {});
   }, true);
 
-  /* ---- Trang thống kê (không lập chỉ mục) ---- */
-  const CK = "st_cache_v1", TTL = 30 * 60e3;
-  let V = {}, D = {}, T = 0, busy = false, done = 0, total = 0, sortK = "dl", sortDesc = true, q = "", cat = "", span = "";
-  try { const c = JSON.parse(lsGet(CK) || "null"); if (c && Date.now() - c.t < TTL) { V = c.v || {}; D = c.d || {}; T = c.t; } } catch (e) {}
-  function load(force) {
-    if (busy) return;
-    if (force) { V = {}; D = {}; }
-    const jobs = [];
-    DOCS.forEach(d => { if (!(d.id in V)) jobs.push(["v", d.id]); if (!(d.id in D)) jobs.push(["d", d.id]); });
-    if (!jobs.length) return;
-    busy = true; done = 0; total = jobs.length; prog();
-    let i = 0, lastPaint = 0;
-    const one = () => {
-      if (i >= jobs.length) return Promise.resolve();
-      const [k, id] = jobs[i++];
-      const run = tries => api("get", k === "v" ? VK(id) : DK(id)).catch(e => tries > 0 ? new Promise(r => setTimeout(r, 1500)).then(() => run(tries - 1)) : null);
-      return run(2).then(n => { if (n !== null) (k === "v" ? V : D)[id] = n; done++;
-        if (Date.now() - lastPaint > 1200) { lastPaint = Date.now(); paint(); } prog(); }).then(one);
-    };
-    Promise.all([0, 1, 2, 3, 4].map(one)).then(() => {
-      busy = false; T = Date.now(); lsSet(CK, JSON.stringify({ t: T, v: V, d: D })); prog(); paint();
-    });
+  /* ---- Trang thống kê (không lập chỉ mục) ----
+     Bộ đếm Abacus giới hạn số yêu cầu, nên trang chỉ lấy số liệu cho danh sách đang lọc,
+     từng yêu cầu một, nghỉ giữa các lần, tạm dừng khi bị giới hạn, và nhớ kết quả 6 giờ. */
+  const CK = "st_dl_v2", TTL = 6 * 3600e3, GAP = 400;
+  let D = {}, busy = 0, msg = "", sortK = "dl", sortDesc = true, q = "", cat = "", span = "30";
+  try { D = JSON.parse(lsGet(CK) || "{}") || {}; } catch (e) { D = {}; }
+  const fresh = id => D[id] && Date.now() - D[id][1] < TTL;
+  const save = () => lsSet(CK, JSON.stringify(D));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let token = 0;
+  async function load(force) {
+    const my = ++token, list = rows().map(x => x.d.id).filter(id => force || !fresh(id));
+    if (!list.length) { busy = 0; msg = ""; prog(); paint(); return; }
+    busy = list.length; let done = 0, fails = 0; msg = ""; prog();
+    for (const id of list) {
+      for (;;) {
+        if (my !== token || !document.getElementById("stBody")) return;
+        const r = await fetch(API + "get/" + NS + "/" + DK(id)).catch(() => null);
+        if (r && (r.ok || r.status === 404)) {
+          const j = r.ok ? await r.json().catch(() => ({})) : {}; D[id] = [Number(j.value) || 0, Date.now()]; fails = 0; break;
+        }
+        if (++fails >= 4) { msg = "⚠ Máy chủ đếm đang giới hạn yêu cầu. Đã dừng; thử lại sau ít phút (bấm “Làm mới”)."; busy = 0; save(); prog(); paint(); return; }
+        msg = "⏸ Máy chủ đếm đang giới hạn, tạm nghỉ 30 giây rồi lấy tiếp…"; prog(); await sleep(30000); msg = "";
+      }
+      done++; if (done % 10 === 0) { save(); paint(); }
+      busy = list.length - done; prog(); await sleep(GAP);
+    }
+    if (my === token) { busy = 0; save(); prog(); paint(); }
   }
   function prog() {
     const el = document.getElementById("stProg"); if (!el) return;
-    el.textContent = busy ? `⏳ Đang lấy số liệu… ${done}/${total}` :
-      T ? `✓ Số liệu lúc ${new Date(T).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} ${new Date(T).toLocaleDateString("vi-VN")} (lưu tạm 30 phút; bấm “Làm mới” để lấy lại).` : "";
+    el.textContent = msg || (busy ? `⏳ Đang lấy số lượt tải… còn ${busy} tài liệu` : "✓ Đã có số liệu cho danh sách này (lưu tạm 6 giờ; bấm “Làm mới” để lấy lại).");
   }
   function rows() {
     const now = Date.now(), qq = q.toLowerCase();
     return DOCS.filter(d => (!cat || d.cat === cat) && (!qq || d.title.toLowerCase().includes(qq)) &&
       (!span || (d.date && (now - new Date(d.date)) / 864e5 <= Number(span))))
-      .map(d => ({ d, v: V[d.id], n: D[d.id] }));
+      .map(d => ({ d, n: D[d.id] ? D[d.id][0] : null }));
   }
   function paint() {
     const box = document.getElementById("stBody"); if (!box) return;
     const r = rows();
-    const val = x => sortK === "dl" ? (x.n ?? -1) : sortK === "v" ? (x.v ?? -1) : sortK === "rate" ? (x.v ? (x.n || 0) / x.v : -1) : sortK === "date" ? (x.d.date || "") : x.d.title;
+    const val = x => sortK === "dl" ? (x.n ?? -1) : sortK === "date" ? (x.d.date || "") : x.d.title;
     r.sort((a, b) => { const A = val(a), B = val(b); const c = A < B ? -1 : A > B ? 1 : 0; return sortDesc ? -c : c; });
-    const sv = r.reduce((s, x) => s + (x.v || 0), 0), sd = r.reduce((s, x) => s + (x.n || 0), 0), wd = r.filter(x => x.n > 0).length;
-    document.getElementById("stSum").innerHTML = `<div><b>${fmt(sd)}</b><span>Tổng lượt tải</span></div><div><b>${fmt(sv)}</b><span>Tổng lượt xem</span></div>
-      <div><b>${sv ? (sd / sv * 100).toFixed(1) : "0"}%</b><span>Tỉ lệ tải / xem</span></div><div><b>${fmt(wd)}/${fmt(r.length)}</b><span>Tài liệu đã có lượt tải</span></div>`;
+    const got = r.filter(x => x.n != null), sd = got.reduce((s, x) => s + x.n, 0), wd = got.filter(x => x.n > 0).length;
+    document.getElementById("stSum").innerHTML = `<div><b>${fmt(sd)}</b><span>Tổng lượt tải (danh sách đang lọc)</span></div>
+      <div><b>${fmt(wd)}</b><span>Tài liệu đã có lượt tải</span></div><div><b>${fmt(got.length)}/${fmt(r.length)}</b><span>Tài liệu đã lấy số liệu</span></div>`;
     const ar = k => sortK === k ? (sortDesc ? " ▼" : " ▲") : "";
     box.innerHTML = `<table class="st-t"><thead><tr><th class="n">#</th><th data-k="title">Tài liệu${ar("title")}</th><th data-k="date">Ngày đăng${ar("date")}</th>
-      <th class="n" data-k="v">👁 Xem${ar("v")}</th><th class="n" data-k="dl">⬇ Tải${ar("dl")}</th><th class="n" data-k="rate">Tỉ lệ${ar("rate")}</th></tr></thead><tbody>
-      ${r.slice(0, 1000).map((x, i) => { const c = catInfo(x.d.cat) || {}, sl = (window.__SLUG || {})[x.d.id];
+      <th class="n" data-k="dl">⬇ Lượt tải${ar("dl")}</th></tr></thead><tbody>
+      ${r.map((x, i) => { const c = catInfo(x.d.cat) || {}, sl = (window.__SLUG || {})[x.d.id];
         return `<tr><td class="n">${i + 1}</td><td><a href="${sl ? "/tai-lieu/" + sl : "/#tl-" + x.d.id}" target="_blank" rel="noopener">${esc(x.d.title)}</a><br><small>${esc(c.short || x.d.cat)}</small></td>
-        <td>${x.d.date ? x.d.date.split("-").reverse().join("/") : ""}</td><td class="n">${x.v == null ? "…" : fmt(x.v)}</td><td class="n"><b>${x.n == null ? "…" : fmt(x.n)}</b></td>
-        <td class="n">${x.v ? ((x.n || 0) / x.v * 100).toFixed(0) + "%" : ""}</td></tr>`; }).join("")}</tbody></table>`;
+        <td>${x.d.date ? x.d.date.split("-").reverse().join("/") : ""}</td><td class="n"><b>${x.n == null ? "…" : fmt(x.n)}</b></td></tr>`; }).join("")}</tbody></table>`;
     box.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; if (sortK === k) sortDesc = !sortDesc; else { sortK = k; sortDesc = k !== "title"; } paint(); });
   }
   function csv() {
     const r = rows().sort((a, b) => (b.n || 0) - (a.n || 0));
     const line = a => a.map(x => '"' + String(x ?? "").replace(/"/g, '""') + '"').join(",");
-    const txt = "﻿" + [line(["Tài liệu", "Mục", "Ngày đăng", "Lượt xem", "Lượt tải", "Link"])].concat(r.map(x => line([x.d.title, (catInfo(x.d.cat) || {}).short || x.d.cat, x.d.date, x.v, x.n,
+    const txt = "﻿" + [line(["Tài liệu", "Mục", "Ngày đăng", "Lượt tải", "Link"])].concat(r.map(x => line([x.d.title, (catInfo(x.d.cat) || {}).short || x.d.cat, x.d.date, x.n,
       "https://tailieu.hoclieuxanh.com/tai-lieu/" + ((window.__SLUG || {})[x.d.id] || "")]))).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
     a.download = "thong-ke-luot-tai-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -1450,20 +1454,22 @@ route();
     closeDonate();
     const cats = [...new Set(DOCS.map(d => d.cat))].map(k => [k, (catInfo(k) || {}).short || k]).sort((a, b) => a[1].localeCompare(b[1], "vi", { numeric: true }));
     $("#view").innerHTML = `<div class="lg"><div class="lg-hero"><div class="wrap"><div class="crumb"><a href="/">Trang chủ</a> › Thống kê</div>
-      <h1>📊 Thống kê lượt xem &amp; lượt tải</h1><p style="margin:6px 0 0">Số liệu thật từ bộ đếm của web. Lượt tải được tính khi bấm “Tiếp tục tải xuống” (mỗi người 1 lần/phiên cho mỗi tài liệu), bắt đầu đếm từ 10/12/2026.</p></div></div>
+      <h1>📊 Thống kê lượt tải</h1><p style="margin:6px 0 0">Lượt tải được tính khi bấm “Tiếp tục tải xuống” (mỗi người 1 lần/phiên cho mỗi tài liệu), bắt đầu đếm từ 10/12/2026. Chọn mục hoặc khoảng thời gian để xem; danh sách càng ngắn số liệu về càng nhanh.</p></div></div>
       <div class="wrap"><div class="st-sum" id="stSum"></div>
       <div class="st-bar"><input id="stQ" placeholder="Tìm tài liệu…" value="${esc(q)}">
         <select id="stC"><option value="">Tất cả mục</option>${cats.map(([k, n]) => `<option value="${esc(k)}"${k === cat ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
         <select id="stS"><option value="">Mọi thời gian đăng</option>${[[7, "Đăng trong 7 ngày"], [30, "Đăng trong 30 ngày"], [90, "Đăng trong 90 ngày"]].map(([k, n]) => `<option value="${k}"${String(k) === span ? " selected" : ""}>${n}</option>`).join("")}</select>
         <button id="stR">↻ Làm mới</button><button class="alt" id="stX">⬇ Xuất CSV</button></div>
       <div class="st-prog" id="stProg"></div><div class="st-wrap" id="stBody"></div></div></div>`;
-    $("#stQ").oninput = e => { q = e.target.value.trim(); paint(); };
-    $("#stC").onchange = e => { cat = e.target.value; paint(); };
-    $("#stS").onchange = e => { span = e.target.value; paint(); };
+    let tm = null; const again = () => { paint(); clearTimeout(tm); tm = setTimeout(() => { if (window.__PVJ) load(false); }, 700); };
+    $("#stQ").oninput = e => { q = e.target.value.trim(); again(); };
+    $("#stC").onchange = e => { cat = e.target.value; again(); };
+    $("#stS").onchange = e => { span = e.target.value; again(); };
     $("#stR").onclick = () => load(true);
     $("#stX").onclick = csv;
-    document.title = "Thống kê lượt xem & lượt tải – " + CONFIG.siteName;
-    prog(); paint(); if (window.__PVJ) load(false); else { const el = document.getElementById("stProg"); if (el) el.textContent = "⏳ Đang tải danh sách tài liệu…"; }
+    document.title = "Thống kê lượt tải – " + CONFIG.siteName;
+    paint();
+    if (window.__PVJ) load(false); else { const el = document.getElementById("stProg"); if (el) el.textContent = "⏳ Đang tải danh sách tài liệu…"; }
   }
   const _r = route;
   route = function () { if (!location.hash.slice(1) && window.__PAGE === "thongke") return viewStats(); return _r(); };
