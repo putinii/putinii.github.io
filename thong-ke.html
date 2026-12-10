@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê lượt xem &amp; lượt tải – Kho Tiếng Anh Free</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><i>EN</i><span id="logoName"></span></a>
+    <nav class="nav" id="nav"></nav>
+    <button class="btn-donate" id="hdDonate">☕ Ủng hộ</button>
+  </div>
+</header>
+
+<main id="view"><div class="wrap" style="padding:40px 0"><p>Đang tải thống kê…</p></div></main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<!-- Popup ủng hộ (cũng dùng làm bước trước khi tải) -->
+<div class="overlay" id="ov">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="x" id="ovX" aria-label="Đóng">×</button>
+    <h3 id="ovTitle"></h3>
+    <p class="sub" id="ovSub"></p>
+    <div class="amts" id="amts"></div>
+    <div class="qrbox" id="qrModal"></div>
+    <div class="bank" id="bankBox"></div>
+    <div id="ovAction"></div>
+  </div>
+</div>
+
+<script>window.__PAGE="thongke";</script><script src="/app.js"></script>
+</body>
+</html>
