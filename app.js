@@ -1390,8 +1390,8 @@ route();
   /* ---- Trang thống kê (không lập chỉ mục) ----
      Bộ đếm Abacus giới hạn số yêu cầu, nên trang chỉ lấy số liệu cho danh sách đang lọc,
      từng yêu cầu một, nghỉ giữa các lần, tạm dừng khi bị giới hạn, và nhớ kết quả 6 giờ. */
-  const CK = "st_dl_v2", TTL = 6 * 3600e3, GAP = 400;
-  let D = {}, busy = 0, msg = "", sortK = "dl", sortDesc = true, q = "", cat = "", span = "30";
+  const CK = "st_dl_v2", TTL = 6 * 3600e3, GAP = 1500;
+  let D = {}, busy = 0, msg = "", sortK = "dl", sortDesc = true, q = "", cat = "", span = "7";
   try { D = JSON.parse(lsGet(CK) || "{}") || {}; } catch (e) { D = {}; }
   const fresh = id => D[id] && Date.now() - D[id][1] < TTL;
   const save = () => lsSet(CK, JSON.stringify(D));
