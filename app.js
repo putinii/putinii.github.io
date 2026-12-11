@@ -687,6 +687,10 @@ function viewSearch() {
 }
 
 /* ---------- Chi tiết tài liệu ---------- */
+function seoTitle(d) {
+  const L = s => [...s].length, c = (catInfo(d.cat) || {}).short || "", a = d.title + " – Tải miễn phí | " + c, b = d.title + " – Miễn phí";
+  return L(a) <= 70 ? a : L(b) <= 70 ? b : d.title;
+}
 function viewDoc(d) {
   const c = catInfo(d.cat), t = TYPES[d.type];
   const related = DOCS.filter(x => x.cat === d.cat && x.id !== d.id && (x.type === d.type || x.series && x.series === d.series)).slice(0, 4);
@@ -762,6 +766,7 @@ function vietQR(amount) {
 function makeQR(el, size, amount) {
   el.innerHTML = "";
   if (CONFIG.qrImage) { el.innerHTML = `<img src="${CONFIG.qrImage}" alt="Mã QR ủng hộ">`; return; }
+  if (!window.QRCode && document.readyState !== "complete") { window.addEventListener("load", () => makeQR(el, size, amount), { once: true }); return; }
   if (window.QRCode) new QRCode(el, { text: vietQR(amount), width: size, height: size, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
 }
 
@@ -1143,7 +1148,7 @@ route();
       lb.querySelector("a").href = "https://drive.google.com/file/d/" + b.dataset.pv + "/view";
       lb.classList.add("show");
     });
-    document.title = d.title + " – " + CONFIG.siteName;
+    document.title = seoTitle(d);
   };
 
   fetch("/data.json", { cache: "no-cache" }).then(r => r.json()).then(j => {

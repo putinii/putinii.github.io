@@ -475,3 +475,9 @@
   .svcban .sb-cta b{font-size:21px}
   .svcban .sb-cta b::before{content:"💬 Zalo ";font-size:18px}
 }
+
+  .relmore{margin-top:8px;margin-bottom:36px}
+  .relmore h2{font-size:20px;margin:0 0 12px}
+  .relmore ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 16px}
+  .relmore a{display:block;height:100%;box-sizing:border-box;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;font-size:15px;line-height:1.4}
+  .relmore a:hover{border-color:#2563eb;color:#2563eb}
