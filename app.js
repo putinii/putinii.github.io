@@ -20,6 +20,7 @@
    ✏️  PHẦN CẦN SỬA: CONFIG (thông tin web + tài khoản) và DOCS (tài liệu)
    ========================================================================== */
 const CONFIG = {
+  payApi: "https://kta-pay.lamhanhv854.workers.dev",
   siteName: "Kho Tiếng Anh Free",
   heroTitle: "Tài liệu Tiếng Anh lớp 1–12, thi vào 10, thi THPT — tải miễn phí",
   heroDesc: "Đề thi, bài tập, file nghe, bài giảng và giáo án Tiếng Anh được sắp xếp theo lớp và theo kỳ thi. Tải thẳng từ Google Drive, không cần đăng ký.",
@@ -1481,3 +1482,4 @@ route();
   window.removeEventListener("hashchange", _r); window.addEventListener("hashchange", route);
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
 })();
+if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=1"; document.body.appendChild(s); }

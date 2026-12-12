@@ -1,0 +1,151 @@
+/* Kho Tiếng Anh Free – mua tài liệu trả phí (payOS VietQR). Chỉ chạy khi CONFIG.payApi có giá trị. */
+(function () {
+  const API = (typeof CONFIG !== "undefined" && CONFIG.payApi || "").replace(/\/$/, "");
+  if (!API) return;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const vnd = n => Number(n).toLocaleString("vi-VN") + "đ";
+  const LS = "kta_mua_v1";
+  const store = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch { return {}; } };
+  const save = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch {} };
+
+  let products = null;
+  async function getProducts() {
+    if (products) return products;
+    try { const c = JSON.parse(sessionStorage.getItem("kta_sp") || "null"); if (c && Date.now() - c.t < 600000) return (products = c.p); } catch {}
+    try { const r = await fetch(API + "/api/products"); products = await r.json(); sessionStorage.setItem("kta_sp", JSON.stringify({ t: Date.now(), p: products })); }
+    catch { products = {}; }
+    return products;
+  }
+
+  const css = `.payov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+  .paybox{background:#fff;border-radius:18px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;font-size:15px;line-height:1.5}
+  .paybox h3{margin:0 0 4px;font-size:19px}.paybox .sub{color:#64748b;margin:0 0 14px;font-size:14px}
+  .paybox .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:#64748b}
+  .payqr{display:flex;justify-content:center;padding:10px;border:1px solid #e2e8f0;border-radius:14px;margin:6px 0 12px}
+  .payrows div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e2e8f0}.payrows span{color:#64748b}
+  .payrows b{text-align:right}.paywait{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 4px;color:#0f766e;font-weight:600}
+  .paywait i{width:14px;height:14px;border:2px solid #99f6e4;border-top-color:#0f766e;border-radius:50%;animation:payspin 1s linear infinite}
+  @keyframes payspin{to{transform:rotate(360deg)}}
+  .paybtn{display:block;text-align:center;background:#16a34a;color:#fff!important;border-radius:12px;padding:13px;font-weight:700;text-decoration:none;margin:12px 0 6px;border:0;width:100%;font-size:16px;cursor:pointer}
+  .paybtn.alt{background:#eef2ff;color:#3730a3!important}.paynote{font-size:13px;color:#64748b;margin:6px 0 0}
+  .payok{font-size:44px;text-align:center;margin:4px 0}.paylock{font-size:13px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin:10px 0}`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  function modal(html) {
+    let ov = $("#payOv");
+    if (!ov) { ov = document.createElement("div"); ov.id = "payOv"; ov.className = "payov"; document.body.appendChild(ov);
+      ov.addEventListener("click", e => { if (e.target === ov || e.target.closest(".x")) closeModal(); }); }
+    ov.innerHTML = `<div class="paybox"><button class="x" aria-label="Đóng">×</button>${html}</div>`;
+    ov.style.display = "flex";
+  }
+  let timer = null;
+  function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; }
+
+  function showPaid(doc, info) {
+    const left = Math.max(0, Math.round((info.exp - Date.now()) / 3600000));
+    modal(`<div class="payok">✅</div><h3 style="text-align:center">Thanh toán thành công!</h3>
+      <p class="sub" style="text-align:center">Cảm ơn bạn đã ủng hộ Kho Tiếng Anh Free.</p>
+      <a class="paybtn" href="${esc(API + info.link)}" rel="nofollow">⬇ Tải trọn bộ tài liệu</a>
+      <p class="paynote">Link dùng được khoảng <b>${left} giờ</b>, tối đa <b>${info.maxDownloads || 5} lần tải</b>. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
+      <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
+  }
+
+  function poll(doc, order) {
+    clearInterval(timer);
+    const t0 = Date.now(), until = t0 + (order.expiresInSec || 900) * 1000;
+    const tick = async () => {
+      const cd = $("#payCd");
+      if (cd) { const s = Math.max(0, Math.round((until - Date.now()) / 1000)); cd.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+      if (Date.now() > until + 60000) { clearInterval(timer); const w = $("#payWait"); if (w) w.innerHTML = "Mã QR đã hết hạn. Đóng lại và bấm mua để tạo mã mới."; return; }
+      if ((Date.now() - t0) % 3000 > 1000) return;
+      try {
+        const r = await fetch(API + "/api/order/" + order.orderCode, { cache: "no-store" });
+        const j = await r.json();
+        if (j.status === "PAID") {
+          clearInterval(timer);
+          const all = store(); all[doc.id] = { link: j.link, exp: j.exp, orderCode: order.orderCode, maxDownloads: j.maxDownloads }; delete all["_pending"]; save(all);
+          try { window.gtag && gtag("event", "mua_tai_lieu", { value: order.amount, currency: "VND", page_location: location.href }); } catch {}
+          showPaid(doc, all[doc.id]); markBought(doc);
+        } else if (j.status === "CANCELLED" || j.status === "EXPIRED") {
+          clearInterval(timer); const w = $("#payWait"); if (w) w.innerHTML = "Đơn đã huỷ hoặc hết hạn. Bấm mua để tạo mã mới.";
+        }
+      } catch {}
+    };
+    timer = setInterval(tick, 1000); tick();
+  }
+
+  async function buy(doc, prod) {
+    modal(`<h3>Đang tạo mã thanh toán…</h3><div class="paywait"><i></i>Vui lòng đợi vài giây</div>`);
+    let order;
+    try {
+      const r = await fetch(API + "/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ docId: doc.id, path: location.pathname.startsWith("/tai-lieu/") ? location.pathname : "/" }) });
+      order = await r.json();
+      if (!r.ok || !order.qrCode) throw new Error(order.message || "Lỗi tạo đơn");
+    } catch (e) {
+      modal(`<h3>Chưa tạo được mã thanh toán</h3><p class="sub">${esc(e.message)}. Bạn thử lại sau ít phút, hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a>.</p>`);
+      return;
+    }
+    const all = store(); all._pending = { docId: doc.id, order, t: Date.now() }; save(all);
+    modal(`<h3>Mua trọn bộ tài liệu – ${vnd(order.amount)}</h3>
+      <p class="sub">${esc(prod.name)}</p>
+      <div class="payqr" id="payQr"></div>
+      <div class="payrows">
+        <div><span>Số tiền</span><b>${vnd(order.amount)}</b></div>
+        <div><span>Nội dung</span><b>${esc(order.description)}</b></div>
+        <div><span>Tài khoản</span><b>${esc(order.accountNumber || "")}</b></div>
+        <div><span>Chủ tài khoản</span><b>${esc(order.accountName || "")}</b></div>
+      </div>
+      <div class="paywait" id="payWait"><i></i>Đang chờ thanh toán… <span id="payCd"></span></div>
+      <p class="paynote">Mở app ngân hàng bất kỳ, quét mã QR. Số tiền và nội dung đã điền sẵn, <b>đừng sửa nội dung</b>. Chuyển xong, link tải tự hiện ra sau vài giây.</p>
+      ${order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}`);
+    const box = $("#payQr");
+    if (window.QRCode) new QRCode(box, { text: order.qrCode, width: 220, height: 220, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
+    else box.innerHTML = `<img alt="Mã QR thanh toán" width="220" height="220" src="https://img.vietqr.io/image/${esc(order.bin)}-${esc(order.accountNumber)}-qr_only.png?amount=${order.amount}&addInfo=${encodeURIComponent(order.description)}">`;
+    poll(doc, order);
+  }
+
+  function markBought(doc) {
+    const v = store()[doc.id];
+    const ok = v && v.exp > Date.now();
+    document.querySelectorAll("#view [data-paybuy]").forEach(b => {
+      b.innerHTML = ok ? `⬇ Tải lại tài liệu đã mua<small>Còn hiệu lực đến ${new Date(v.exp).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</small>`
+                       : b.dataset.label;
+    });
+  }
+
+  async function apply(doc) {
+    if (!doc) return;
+    const P = await getProducts(), prod = P[doc.id];
+    if (!prod) return;
+    const label = `🔒 Mua trọn bộ – ${vnd(prod.price)}<small>Quét QR, nhận link tải ngay</small>`;
+    document.querySelectorAll("#view [data-dl]").forEach(b => {
+      const nb = b.cloneNode(false); nb.removeAttribute("data-dl"); nb.dataset.paybuy = "1"; nb.dataset.label = label; nb.innerHTML = label;
+      nb.onclick = () => { const v = store()[doc.id]; if (v && v.exp > Date.now()) showPaid(doc, v); else buy(doc, prod); };
+      b.replaceWith(nb);
+      const box = nb.parentElement;
+      if (box) {
+        box.querySelectorAll("h3").forEach(h => { if (/Tải về miễn phí/.test(h.textContent)) h.textContent = "Mua tài liệu"; });
+        box.querySelectorAll(".mini").forEach(m => m.style.display = "none");
+        if (!box.querySelector(".paylock")) nb.insertAdjacentHTML("afterend", `<div class="paylock">Đây là bộ tài liệu tự soạn có thu phí ${vnd(prod.price)}/lượt mua. Phần lớn tài liệu khác trên web vẫn <b>tải miễn phí</b>.</div>`);
+      }
+    });
+    document.querySelectorAll('#view a[href*="drive.google.com"]').forEach(a => { a.removeAttribute("href"); a.removeAttribute("target"); a.style.pointerEvents = "none"; });
+    markBought(doc);
+    // quay lại từ trang thanh toán (?don=...) hoặc đơn đang chờ
+    const pend = store()._pending, q = new URLSearchParams(location.search).get("don");
+    if (pend && pend.docId === doc.id && Date.now() - pend.t < 20 * 60000 && (q || !$("#payOv"))) {
+      if (q && String(pend.order.orderCode) === q) { modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`); poll(doc, pend.order); }
+    }
+  }
+
+  function currentDoc() {
+    const id = window.__DOC; if (!id || typeof DOCS === "undefined") return null;
+    return DOCS.find(x => x.id === id) || null;
+  }
+  if (typeof viewDoc === "function") {
+    const orig = viewDoc;
+    viewDoc = function (d) { const r = orig.apply(this, arguments); setTimeout(() => apply(d), 0); return r; };
+  }
+  apply(currentDoc());
+})();
