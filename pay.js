@@ -118,6 +118,7 @@
     if (!doc) return;
     const P = await getProducts(), prod = P[doc.id];
     if (!prod) return;
+    document.title = document.title.replace(/\s–\s(Tải )?[Mm]iễn phí.*$/, " – Trọn bộ đầy đủ");
     const label = `🔒 Mua trọn bộ – ${vnd(prod.price)}<small>Quét QR, nhận link tải ngay</small>`;
     document.querySelectorAll("#view [data-dl]").forEach(b => {
       const nb = b.cloneNode(false); nb.removeAttribute("data-dl"); nb.dataset.paybuy = "1"; nb.dataset.label = label; nb.innerHTML = label;
