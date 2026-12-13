@@ -28,7 +28,7 @@
   .paywait i{width:14px;height:14px;border:2px solid #99f6e4;border-top-color:#0f766e;border-radius:50%;animation:payspin 1s linear infinite}
   @keyframes payspin{to{transform:rotate(360deg)}}
   .paybtn{display:block;text-align:center;background:#16a34a;color:#fff!important;border-radius:12px;padding:13px;font-weight:700;text-decoration:none;margin:12px 0 6px;border:0;width:100%;font-size:16px;cursor:pointer}
-  .paybtn.alt{background:#eef2ff;color:#3730a3!important}.paynote{font-size:13px;color:#64748b;margin:6px 0 0}
+  .paydemo{background:#fff!important;color:#15803d!important;border:2px solid #16a34a!important;margin-top:8px!important}.paybtn.alt{background:#eef2ff;color:#3730a3!important}.paynote{font-size:13px;color:#64748b;margin:6px 0 0}
   .payok{font-size:44px;text-align:center;margin:4px 0}.paylock{font-size:13px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin:10px 0}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -88,7 +88,7 @@
     }
     const all = store(); all._pending = { docId: doc.id, order, t: Date.now() }; save(all);
     modal(`<h3>Mua trọn bộ tài liệu – ${vnd(order.amount)}</h3>
-      <p class="sub">${esc(prod.name)}</p>
+      <p class="sub">${esc(doc.title || prod.name)}</p>
       <div class="payqr" id="payQr"></div>
       <div class="payrows">
         <div><span>Số tiền</span><b>${vnd(order.amount)}</b></div>
@@ -124,6 +124,12 @@
       const nb = b.cloneNode(false); nb.removeAttribute("data-dl"); nb.dataset.paybuy = "1"; nb.dataset.label = label; nb.innerHTML = label;
       nb.onclick = () => { const v = store()[doc.id]; if (v && v.exp > Date.now()) showPaid(doc, v); else buy(doc, prod); };
       b.replaceWith(nb);
+      if (prod.demo) {
+        const db = document.createElement("button"); db.className = nb.className + " paydemo"; db.type = "button";
+        db.innerHTML = `⬇ Tải bản DEMO miễn phí<small>${esc(prod.demoLabel || "Xem trước một phần bộ tài liệu")}</small>`;
+        db.onclick = () => window.open(prod.demo, "_blank", "noopener");
+        nb.insertAdjacentElement("afterend", db);
+      }
       const box = nb.parentElement;
       if (box) {
         box.querySelectorAll("h3").forEach(h => { if (/Tải về miễn phí/.test(h.textContent)) h.textContent = "Mua tài liệu"; });
