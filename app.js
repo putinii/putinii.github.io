@@ -1262,18 +1262,21 @@ route();
 
   const css = `
   .hotnav{color:#e0562f!important;font-weight:700!important}
-  .hotpromo{display:flex;gap:16px;align-items:center;background:linear-gradient(120deg,#fff4e5,#ffe2d6 55%,#ffeef6);border:2px solid #ffb38a;border-radius:18px;padding:16px 18px;margin:18px 0;box-shadow:0 8px 24px rgba(224,86,47,.12);color:var(--ink)}
-  .hotpromo .hp-ic{font-size:38px;line-height:1;flex-shrink:0;animation:hpw 1.6s ease-in-out infinite}
+  .hotpromo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+  .hotpromo .hpc{display:flex;gap:16px;align-items:center;border-radius:20px;padding:22px 24px;color:#fff;border:3px solid #ffd54a;box-shadow:0 10px 26px rgba(60,30,120,.18);min-width:0}
+  .hotpromo .hpc.ss{background:linear-gradient(120deg,#ff9800,#ff5a1f 55%,#ff3d00)}
+  .hotpromo .hpc.hs{background:linear-gradient(120deg,#3f3fb8,#6a2db0 55%,#7a1fa2)}
+  .hotpromo .hp-ic{font-size:54px;line-height:1;flex-shrink:0;animation:hpw 1.6s ease-in-out infinite}
   @keyframes hpw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.08)}}
   .hotpromo .hp-b{flex:1;min-width:0}
-  .hotpromo .hp-tag{display:inline-block;background:#e0562f;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:4px}
-  .hotpromo h3{margin:0;font-size:18px;line-height:1.35}
-  .hotpromo p{margin:4px 0 0;font-size:14px;color:#4a3a33}
-  .hotpromo .hp-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .hotpromo .hp-l a{background:#fff;border:1px solid #ffc9ad;border-radius:999px;padding:3px 10px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hotpromo .hp-go{background:#e0562f;color:#fff!important;font-weight:700;border-radius:12px;padding:12px 18px;white-space:nowrap;flex-shrink:0;box-shadow:0 4px 12px rgba(224,86,47,.3)}
-  .hotpromo .hp-go:hover{filter:brightness(1.07)}
-  @media (max-width:720px){.hotpromo{flex-wrap:wrap;padding:14px}.hotpromo .hp-ic{font-size:30px}.hotpromo h3{font-size:16px}.hotpromo .hp-go{width:100%;text-align:center}.hotpromo .hp-l a:nth-child(n+3){display:none}}
+  .hotpromo .hp-tag{display:inline-block;background:#ffd54a;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 14px;margin-bottom:8px}
+  .hotpromo .ss .hp-tag{color:#c62800}.hotpromo .hs .hp-tag{color:#4b1d8f}
+  .hotpromo h3{margin:0;font-size:24px;line-height:1.3;color:#fff;font-weight:800}
+  .hotpromo p{margin:6px 0 0;font-size:15px;color:#fff;opacity:.92}
+  .hotpromo .hp-go{display:inline-block;margin-top:14px;background:#fff;font-weight:800;font-size:17px;border-radius:999px;padding:11px 26px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .hotpromo .ss .hp-go{color:#c62800!important}.hotpromo .hs .hp-go{color:#5b21b6!important}
+  .hotpromo .hp-go:hover{transform:translateY(-1px)}
+  @media (max-width:820px){.hotpromo{grid-template-columns:1fr}.hotpromo .hpc{padding:16px}.hotpromo .hp-ic{font-size:40px}.hotpromo h3{font-size:19px}}
   .hot-hero{background:linear-gradient(135deg,#ff6a3d,#e0562f 45%,#b8326e);color:#fff;padding:34px 0 30px}
   .hot-hero h1{margin:6px 0 8px;font-size:clamp(26px,4.2vw,40px);line-height:1.2}
   .hot-hero p{margin:0;max-width:760px;color:#ffe9e0;font-size:16px}
@@ -1294,17 +1297,18 @@ route();
   if (foot) foot.insertAdjacentHTML("afterbegin", `<a href="${HOT_URL}">🔥 Tài liệu HOT theo mùa</a>`);
 
   const docUrl = d => (window.__SLUG && window.__SLUG[d.id]) ? "/tai-lieu/" + window.__SLUG[d.id] : "/#tl-" + d.id;
+  const SEASON_TITLE = { "dau-nam": "Đề khảo sát đầu năm & bài giảng", "giua-ki-1": "Đề thi giữa học kì 1 & đề cương", "cuoi-ki-1": "Đề thi cuối học kì 1 & đề cương ôn tập", "giua-ki-2": "Đề thi giữa học kì 2 & ôn thi vào 10", "cuoi-ki-2": "Đề thi cuối học kì 2 & ôn thi chuyển cấp", "he": "Đề thi vào 10, tốt nghiệp & ôn hè" };
   function promoHTML() {
     const s = curSeason(new Date());
-    const seen = new Set(), top = [];
-    lists(s).forEach(([, , l]) => l.forEach(d => { if (!seen.has(d.id)) { seen.add(d.id); top.push(d); } }));
-    if (!top.length) return "";
-    return `<div class="hotpromo" data-hot><div class="hp-ic">${s.icon}</div>
-      <div class="hp-b"><span class="hp-tag">🔥 HOT · ${esc(s.months)}</span>
-        <h3>Mùa ${esc(s.name.toLowerCase())}: ${top.length} bộ tài liệu đang được tải nhiều</h3>
-        <p>${esc(s.desc)}</p>
-        <div class="hp-l">${top.slice(0, 4).map(d => `<a href="${docUrl(d)}">${esc(d.title)}</a>`).join("")}</div></div>
-      <a class="hp-go" href="${HOT_URL}">Xem tất cả →</a></div>`;
+    return `<div class="hotpromo" data-hot>
+      <div class="hpc ss"><div class="hp-ic">${s.icon}</div><div class="hp-b"><span class="hp-tag">⚡ Tài liệu HOT theo mùa</span>
+        <h3>${esc(SEASON_TITLE[s.k] || s.name)}</h3>
+        <p>Bộ đề mới 2026-2027 · có file nghe mp3 · đáp án chi tiết · đủ các lớp</p>
+        <a class="hp-go" href="${HOT_URL}">Xem ngay →</a></div></div>
+      <div class="hpc hs"><div class="hp-ic">🏆</div><div class="hp-b"><span class="hp-tag">🏆 Mùa thi học sinh giỏi</span>
+        <h3>Đề thi học sinh giỏi & đề ôn HSG</h3>
+        <p>Đề HSG các tỉnh 2026-2027 · form mới · có file nghe · đáp án chi tiết</p>
+        <a class="hp-go" href="${HOT_URL}#hot-hsg">Xem ngay →</a></div></div></div>`;
   }
   function addPromo(where, pos) {
     if (window.__PAGE === "hot") return;
@@ -1320,7 +1324,9 @@ route();
   /* ---- Trang /tai-lieu-hot ---- */
   let pick = null, lvSel = "";
   function viewHot() {
-    const now = curSeason(new Date()), s = pick || now;
+    const now = curSeason(new Date());
+    if (!pick && location.hash === "#hot-hsg" && !now.sec.some(z => z[1] === "hsg")) pick = SEASONS.find(x => x.sec.some(z => z[1] === "hsg"));
+    const s = pick || now;
     const LVN = [["", "Tất cả"], ["tieu-hoc", "Tiểu học"], ["thcs", "THCS"], ["thpt", "THPT"]];
     $("#view").innerHTML = `<div class="hot-hero"><div class="wrap">
         <div class="crumb"><a href="/">Trang chủ</a> › Tài liệu HOT</div>
@@ -1329,7 +1335,7 @@ route();
       <div class="wrap">
         <div class="seasons">${SEASONS.map(x => `<button class="season ${x === s ? "on" : ""}" data-season="${x.k}">${x === now ? '<span class="now">Đang diễn ra</span>' : ""}<b>${x.icon} ${esc(x.name)}</b><small>${esc(x.months)}</small></button>`).join("")}</div>
         <div class="chips" style="margin-top:12px"><b>Cấp học:</b>${LVN.map(([k, n]) => `<button class="chip ${lvSel === k ? "on" : ""}" data-lv="${k}">${n}</button>`).join("")}</div>
-        ${lists(s, lvSel).map(([title, k, l]) => { return `<section class="hotsec"><h2>${title}</h2><p class="cnt">${l.length} bộ tài liệu</p>${grid(l.slice(0, 24))}${l.length > 24 ? `<p style="text-align:center;margin:12px 0"><button class="chip on" data-all="${k}">Xem thêm ${l.length - 24} bộ ↓</button></p>` : ""}</section>`; }).join("")}
+        ${lists(s, lvSel).map(([title, k, l]) => { return `<section class="hotsec"${k === "hsg" ? ' id="hot-hsg"' : ""}><h2>${title}</h2><p class="cnt">${l.length} bộ tài liệu</p>${grid(l.slice(0, 24))}${l.length > 24 ? `<p style="text-align:center;margin:12px 0"><button class="chip on" data-all="${k}">Xem thêm ${l.length - 24} bộ ↓</button></p>` : ""}</section>`; }).join("")}
         ${donateBanner()}
       </div>`;
     document.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { pick = SEASONS.find(x => x.k === b.dataset.season); viewHot(); });
@@ -1338,7 +1344,7 @@ route();
     document.title = "Tài liệu Tiếng Anh HOT mùa " + s.name.toLowerCase() + " – " + CONFIG.siteName;
   }
   const _r = route;
-  route = function () { if (!location.hash.slice(1) && window.__PAGE === "hot") { closeDonate(); return viewHot(); } return _r(); };
+  route = function () { if (window.__PAGE === "hot" && (!location.hash.slice(1) || location.hash === "#hot-hsg")) { closeDonate(); viewHot(); if (location.hash === "#hot-hsg") setTimeout(() => document.getElementById("hot-hsg")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); return; } return _r(); };
   window.removeEventListener("hashchange", _r); window.addEventListener("hashchange", route);
   route();
 })();
