@@ -10,13 +10,27 @@
   const save = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch {} };
 
   let products = null;
+  // Danh sách tài liệu thu phí có sẵn trên chính website (/paid.json) để nút mua hiện ngay,
+  // kể cả khi mạng của khách chặn hoặc làm chậm máy chủ thanh toán.
+  let payReachable = null;
   async function getProducts() {
     if (products) return products;
-    try { const c = JSON.parse(sessionStorage.getItem("kta_sp") || "null"); if (c && Date.now() - c.t < 600000) return (products = c.p); } catch {}
-    try { const r = await fetch(API + "/api/products"); products = await r.json(); sessionStorage.setItem("kta_sp", JSON.stringify({ t: Date.now(), p: products })); }
-    catch { products = {}; }
+    try { const c = JSON.parse(sessionStorage.getItem("kta_sp") || "null"); if (c && Date.now() - c.t < 600000) { payReachable = true; return (products = c.p); } } catch {}
+    let local = {};
+    try { const r = await fetch("/paid.json?v=" + Math.floor(Date.now() / 600000), { cache: "no-cache" }); if (r.ok) local = await r.json(); } catch {}
+    let remote = null;
+    try {
+      const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const to = setTimeout(() => ctl && ctl.abort(), 6000);
+      const r = await fetch(API + "/api/products", ctl ? { signal: ctl.signal } : {});
+      clearTimeout(to);
+      remote = await r.json(); payReachable = true;
+    } catch { payReachable = false; }
+    products = Object.assign({}, local, remote || {});
+    if (remote) { try { sessionStorage.setItem("kta_sp", JSON.stringify({ t: Date.now(), p: products })); } catch {} }
     return products;
   }
+  const BLOCKED = `Mạng của bạn đang chặn hoặc không kết nối được tới cổng thanh toán. Bạn thử đổi sang mạng khác (Wi-Fi ↔ 4G), tắt trình chặn quảng cáo rồi tải lại trang, hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> để được gửi tài liệu.`;
 
   const css = `.payov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
   .paybox{background:#fff;border-radius:18px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;font-size:15px;line-height:1.5}
@@ -83,6 +97,7 @@
       order = await r.json();
       if (!r.ok || !order.qrCode) throw new Error(order.message || "Lỗi tạo đơn");
     } catch (e) {
+      if (e && e.name === "TypeError") { modal(`<h3>Chưa kết nối được cổng thanh toán</h3><p class="sub">${BLOCKED}</p>`); return; }
       modal(`<h3>Chưa tạo được mã thanh toán</h3><p class="sub">${esc(e.message)}. Bạn thử lại sau ít phút, hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a>.</p>`);
       return;
     }
