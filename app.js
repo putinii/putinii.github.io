@@ -994,6 +994,33 @@ route();
 (function () {
   const css = `
   .card .cover.img{padding:0;overflow:hidden;position:relative;font-size:0}
+  .card .cover.pcw{height:auto;padding:0;display:block;font-size:inherit}
+  .pc{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:stretch;overflow:hidden;color:var(--fg);font-family:inherit}
+  .pc.l1{flex-direction:row-reverse;background:radial-gradient(circle at 12% 85%,rgba(255,255,255,.25),transparent 42%),linear-gradient(200deg,var(--a),var(--b))}
+  .pc.l1::after{right:auto;left:-40px;top:-50px;bottom:auto}
+  .pc.l1 .pc-l{padding:9px 22px 9px 4px}.pc.l1 .pc-r{padding:12px 0 8px 10px}.pc.l1 .pc-r img{transform:rotate(-5deg)}
+  .pc.l2{flex-direction:column;background:linear-gradient(160deg,var(--a) 0%,var(--b) 100%)}
+  .pc.l2::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44%;background:rgba(255,255,255,.14);clip-path:polygon(0 30%,100% 0,100% 100%,0 100%)}
+  .pc.l2 .pc-l{align-items:center;text-align:center;padding:9px 10px 8px}
+  .pc.l2 .pc-t{position:absolute;left:11px;bottom:8px;margin:0}
+  .pc.l2 .pc-r{position:absolute;right:10px;bottom:-14px;width:36%;height:52%;padding:0}.pc.l2 .pc-r img{transform:rotate(3deg)}
+  .pc.l2 .pc-b{align-self:center}
+  .pc.light .pc-h,.pc.light .pc-s{text-shadow:none}.pc.light .pc-b{background:var(--bd);color:#fff}.pc.light .pc-t li::before{background:var(--bd);color:#fff}.pc.light::after{background:rgba(255,255,255,.45)}
+  .pc::after{content:"";position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .pc-new{position:absolute;top:8px;right:-22px;z-index:3;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.06em;padding:2px 26px;transform:rotate(35deg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .pc-l{flex:1 1 58%;padding:9px 4px 9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0;z-index:2}
+  .pc-logo{font-size:8.5px;font-weight:800;letter-spacing:.04em;opacity:.9}
+  .pc-h{font-weight:900;font-size:12.5px;line-height:1.15;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .pc-s{font-weight:900;font-size:21px;line-height:1.02;color:var(--hl);text-shadow:0 2px 0 rgba(0,0,0,.28),0 0 1px #000;letter-spacing:-.01em}
+  .pc-b{align-self:flex-start;background:#fff;color:var(--bd);font-weight:800;font-size:10px;border-radius:999px;padding:2px 8px;margin-top:1px;box-shadow:0 2px 6px rgba(0,0,0,.18);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc-t{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-direction:column;gap:1px}
+  .pc-t li{font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap}
+  .pc-t li::before{content:"✓";display:inline-grid;place-items:center;width:11px;height:11px;border-radius:50%;background:#ffd23f;color:#5a3d00;font-size:8px;font-weight:900;margin-right:4px;vertical-align:1px}
+  .pc-r{flex:0 0 38%;position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding:12px 10px 8px 0}
+  .pc-r img{width:100%;height:100%;object-fit:cover;object-position:top;background:#fff;border-radius:4px;transform:rotate(4deg);box-shadow:0 6px 14px rgba(0,0,0,.3);border:2px solid #fff}
+  .pc-r span{font-size:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  .pc.big{border-radius:16px;aspect-ratio:16/9;max-width:620px}
+  .pc.big .pc-l{padding:20px 8px 20px 24px;gap:7px}.pc.big.l2 .pc-l{padding:18px 20px 14px}.pc.big.l2 .pc-t{left:24px;bottom:16px}.pc.big.l1 .pc-l{padding:20px 24px 20px 8px}.pc.big .pc-logo{font-size:13px}.pc.big .pc-h{font-size:24px}.pc.big .pc-s{font-size:44px}.pc.big .pc-b{font-size:16px;padding:4px 14px}.pc.big .pc-t li{font-size:16px}.pc.big .pc-t li::before{width:17px;height:17px;font-size:12px;margin-right:7px}.pc.big .pc-r{padding:26px 22px 18px 0}.pc.big .pc-r span{font-size:90px}
   .card .cover.img img.th{width:100%;height:100%;object-fit:cover;object-position:top;display:block;background:#fff}
   .card .cover.img .badges{position:absolute;top:8px;left:8px;z-index:2}
   .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
@@ -1046,13 +1073,50 @@ route();
     return (bits.length ? bits.join(" · ") : t.long) + (d.series ? " — " + d.series : "");
   };
 
-  card = function (d) {
-    const c = catInfo(d.cat) || {}, t = TYPES[d.type] || {}, p = PV[d.id], img = p && p.p && p.p[0];
-    const badges = '<div class="badges"><span class="bd">' + esc(c.short) + '</span>' + (d.isNew ? '<span class="bd new">Mới</span>' : '') + '</div>';
-    const cover = img
-      ? '<div class="cover img" style="background:' + c.color + '">' + badges + '<img class="th" loading="lazy" src="' + TH(img, 400) + '" alt="Xem trước ' + esc(d.title) + '" onerror="this.remove()"></div>'
-      : '<div class="cover" style="background:' + c.color + '">' + badges + (t.icon || "📄") + '</div>';
-    return '<a class="card" href="' + (window.__SLUG && window.__SLUG[d.id] ? '/tai-lieu/' + window.__SLUG[d.id] : '/#tl-' + d.id) + '">' + cover + '<div class="body"><h3>' + esc(d.title) + '</h3><p>' + esc(shortOf(d)) + '</p><div class="meta"><span>' + esc(t.name) + '</span>' + (d.series ? '<span>' + esc(d.series) + '</span>' : '') + '</div></div></a>';
+  /* ---- Ảnh đại diện dạng poster cho từng bộ tài liệu ---- */
+  const PROV = ["TP.HCM","TP HCM","Hà Nội","Hải Phòng","Đà Nẵng","Cần Thơ","Huế","Quảng Trị","Quảng Ninh","Quảng Nam","Quảng Ngãi","Quảng Bình","Nghệ An","Hà Tĩnh","Thanh Hóa","Ninh Bình","Nam Định","Thái Bình","Hưng Yên","Bắc Ninh","Bắc Giang","Hải Dương","Vĩnh Phúc","Phú Thọ","Thái Nguyên","Lào Cai","Yên Bái","Tuyên Quang","Lạng Sơn","Đồng Nai","Bình Dương","Bình Định","Gia Lai","Đắk Lắk","Lâm Đồng","Khánh Hòa","Long An","Tiền Giang","Bến Tre","An Giang","Kiên Giang","Cà Mau","Sơn La","Hòa Bình","Tây Ninh","Vũng Tàu"];
+  const PALS = [
+    { a: "#ff7a18", b: "#e8361f", fg: "#fff", hl: "#ffe14d", bd: "#e8361f" },
+    { a: "#1e40af", b: "#6366f1", fg: "#fff", hl: "#ffd84d", bd: "#1e40af" },
+    { a: "#d9f99d", b: "#6ee7b7", fg: "#064e3b", hl: "#047857", bd: "#047857", light: 1 },
+    { a: "#7e22ce", b: "#db2777", fg: "#fff", hl: "#fde047", bd: "#7e22ce" },
+    { a: "#0891b2", b: "#0d9488", fg: "#fff", hl: "#fef08a", bd: "#0e7490" },
+    { a: "#fff7d6", b: "#ffd6a5", fg: "#7c2d12", hl: "#dc2626", bd: "#c2410c", light: 1 },
+    { a: "#be123c", b: "#7c3aed", fg: "#fff", hl: "#fcd34d", bd: "#be123c" }
+  ];
+  const hashOf = x => { let h = 0; for (const ch of String(x)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  function coverInfo(d) {
+    const T = d.title || "", L = T.toLowerCase(), t = TYPES[d.type] || TYPES.khac;
+    const m = /^lop-(\d+)$/.exec(d.cat), g = m ? +m[1] : +((/(?:tiếng anh|anh|lớp)\s*(\d{1,2})\b/i.exec(T) || [])[1] || 0);
+    let head = t.name.toUpperCase(), pal = !g ? "ex" : g <= 5 ? "th" : g <= 9 ? "cs" : "pt", ic = t.icon || "📄";
+    const R = [[/\bioe\b/i,"ĐỀ THI IOE","🏅","hsg"],[/olympic/i,"ĐỀ THI OLYMPIC","🏅","hsg"],[/hsg|học sinh giỏi|chuyên anh/i,"ĐỀ THI HỌC SINH GIỎI","🏆","hsg"],[/đề cương/i,"ĐỀ CƯƠNG ÔN TẬP","📚"],[/powerpoint|\bppt\b|bài giảng/i,"BÀI GIẢNG POWERPOINT","📊"],[/\bgame\b|trò chơi/i,"GAME DẠY HỌC","🎮"],[/giáo án|kế hoạch bài dạy/i,"GIÁO ÁN","👩‍🏫","gv"],[/ielts/i,"LUYỆN THI IELTS","🌏","ex"],[/từ vựng/i,"BÀI TẬP TỪ VỰNG","🔤"],[/ngữ pháp|chuyên đề/i,"CHUYÊN ĐỀ NGỮ PHÁP","🧩"],[/luyện nghe|listening/i,"LUYỆN NGHE","🎧"],[/bài tập|workbook|sách bài tập/i,"BÀI TẬP","📘"],[/cuối (học )?k[ìi] ?1|cuối hk ?1|\bhk ?1\b/i,"ĐỀ THI CUỐI HỌC KÌ 1","📝"],[/cuối (học )?k[ìi] ?2|cuối hk ?2|\bhk ?2\b/i,"ĐỀ THI CUỐI HỌC KÌ 2","📝"],[/giữa (học )?k[ìi] ?1|giữa hk ?1/i,"ĐỀ THI GIỮA KÌ 1","📝"],[/giữa (học )?k[ìi] ?2|giữa hk ?2/i,"ĐỀ THI GIỮA KÌ 2","📝"],[/vào (lớp )?10|tuyển sinh 10/i,"ĐỀ THI VÀO LỚP 10","🏫","ex"],[/tốt nghiệp|thpt (quốc gia|qg)/i,"ĐỀ THI TỐT NGHIỆP THPT","🎓","ex"],[/học k[ìi] ?1/i,"ĐỀ THI HỌC KÌ 1","📝"],[/học k[ìi] ?2/i,"ĐỀ THI HỌC KÌ 2","📝"],[/\bđề\b|kiểm tra/i,"ĐỀ KIỂM TRA","📝"]];
+    for (const r of R) if (r[0].test(T)) { head = r[1]; ic = r[2]; if (r[3]) pal = r[3]; break; }
+    const nd = /(\d{1,3})\s*(đề|bộ đề|bài|unit|chuyên đề)/i.exec(T);
+    if (nd && +nd[1] > 1 && /^ĐỀ /.test(head)) head = nd[1] + " " + head;
+    const ci = catInfo(d.cat) || {}, subj = g ? "TIẾNG ANH " + g : (/^(ielts|toeic|toefl|vstep|cambridge|sat|tsa|dgnl)/i.test(d.cat) && ci.short ? String(ci.short).toUpperCase().slice(0, 16) : "TIẾNG ANH");
+    const pv = PROV.find(x => T.includes(x));
+    const yr = (/20(2[6-9])(\s*[-–]\s*20\d\d)?/.exec(T) || [])[0];
+    const badge = pv ? (pv === "TP HCM" ? "TP.HCM" : pv) + (yr ? " " + yr.replace(/\s/g, "") : "") : d.series ? d.series + (yr ? " " + yr : "") : (yr ? "Mới " + yr : (d.isNew ? "Mới 2026–2027" : ""));
+    const f = facts(d), ticks = [];
+    if (f.word || d.flags.includes("word")) ticks.push("File Word"); else if (f.ppt) ticks.push("File PowerPoint"); else if (f.pdf) ticks.push("File PDF");
+    if (f.audio || d.flags.includes("nghe")) ticks.push("Có file nghe");
+    if (f.key) ticks.push("Đáp án chi tiết");
+    if (ticks.length < 3 && /ma trận/i.test(T)) ticks.push("Có ma trận");
+    return { head, subj, badge, ticks: ticks.slice(0, 3), ic };
+  }
+  function posterHTML(d, img, big, i) {
+    const k = coverInfo(d), n = i == null ? hashOf(d.id) : i, P = PALS[n % PALS.length], L = n % 3;
+    return '<div class="pc l' + L + (P.light ? " light" : "") + (big ? " big" : "") + '" style="--a:' + P.a + ';--b:' + P.b + ';--fg:' + P.fg + ';--hl:' + P.hl + ';--bd:' + P.bd + '">' +
+      (!big && d.isNew ? '<span class="pc-new">MỚI</span>' : '') +
+      '<div class="pc-l"><div class="pc-logo">📗 KHO TIẾNG ANH FREE</div><div class="pc-h">' + esc(k.head) + '</div><div class="pc-s">' + esc(k.subj) + '</div>' +
+      (k.badge ? '<div class="pc-b">' + esc(k.badge) + '</div>' : '') +
+      '<ul class="pc-t">' + k.ticks.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul></div>' +
+      '<div class="pc-r">' + (img ? '<img loading="lazy" src="' + TH(img, big ? 500 : 300) + '" alt="Xem trước ' + esc(d.title) + '" onerror="this.parentNode.innerHTML=\'<span>' + k.ic + '</span>\'">' : '<span>' + k.ic + '</span>') + '</div></div>';
+  }
+  window.__poster = posterHTML;
+  card = function (d, i) {
+    const t = TYPES[d.type] || {}, p = PV[d.id], img = p && p.p && p.p[0];
+    return '<a class="card" href="' + (window.__SLUG && window.__SLUG[d.id] ? '/tai-lieu/' + window.__SLUG[d.id] : '/#tl-' + d.id) + '"><div class="cover pcw">' + posterHTML(d, img, false, typeof i === "number" ? i : null) + '</div><div class="body"><h3>' + esc(d.title) + '</h3><p>' + esc(shortOf(d)) + '</p><div class="meta"><span>' + esc(t.name) + '</span>' + (d.series ? '<span>' + esc(d.series) + '</span>' : '') + '</div></div></a>';
   };
 
   const HOOK = {
@@ -1493,3 +1557,23 @@ route();
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
 })();
 if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=2"; document.body.appendChild(s); }
+
+;/* ===== Ảnh đại diện lớn trên trang tài liệu (thay biểu tượng cạnh tiêu đề) ===== */
+(function () {
+  function addBig(d) {
+    if (!window.__poster || !d) return;
+    const ph = document.querySelector("#view .phead"); if (!ph || ph.querySelector(".pcbox")) return;
+    const b = document.querySelector("#view .gal button[data-pv]"), img = b ? b.dataset.pv : "";
+    const ic = ph.querySelector(".ic"); if (ic) ic.remove();
+    ph.classList.add("withpc");
+    ph.insertAdjacentHTML("afterbegin", '<div class="pcbox">' + window.__poster(d, img, true) + '</div>');
+  }
+  const st = document.createElement("style");
+  st.textContent = ".phead.withpc{display:flex;gap:26px;align-items:center}.phead .pcbox{flex:0 0 min(400px,42%)}.phead .pcbox .pc{width:100%;box-shadow:0 10px 26px rgba(30,40,90,.22)}" +
+    ".phead .pc.big .pc-l{padding:14px 4px 14px 16px;gap:5px}.phead .pc.big .pc-logo{font-size:10px}.phead .pc.big .pc-h{font-size:17px}.phead .pc.big .pc-s{font-size:32px}.phead .pc.big .pc-b{font-size:12px;padding:3px 11px}.phead .pc.big .pc-t li{font-size:12px}.phead .pc.big .pc-t li::before{width:14px;height:14px;font-size:10px;margin-right:5px}.phead .pc.big .pc-r{padding:16px 14px 12px 0}" +
+    ".phead .pc.big.l1 .pc-l{padding:14px 18px 14px 4px}.phead .pc.big.l2 .pc-l{padding:12px 14px 10px}.phead .pc.big.l2 .pc-t{left:16px;bottom:12px}.phead.withpc{flex-wrap:nowrap!important}.phead.withpc>div:not(.pcbox){flex:1 1 auto;min-width:0}" +
+    "@media (max-width:720px){.phead.withpc{flex-direction:column;align-items:stretch;gap:14px}.phead .pcbox{flex:none;width:100%}.phead .pc.big .pc-l{padding:10px 2px 10px 12px;gap:3px}.phead .pc.big .pc-logo{font-size:8.5px}.phead .pc.big .pc-h{font-size:13.5px}.phead .pc.big .pc-s{font-size:25px}.phead .pc.big .pc-b{font-size:10.5px;padding:2px 9px}.phead .pc.big .pc-t li{font-size:10.5px}.phead .pc.big .pc-t li::before{width:12px;height:12px;font-size:9px}.phead .pc.big .pc-r{padding:12px 10px 8px 0}}";
+  document.head.appendChild(st);
+  const _v = viewDoc; viewDoc = function (d) { _v(d); try { addBig(d); } catch (e) {} };
+  if (/^\/tai-lieu\//.test(location.pathname)) { const id = window.__DOC; const d = id && DOCS.find(x => x.id === id); if (d) setTimeout(() => addBig(d), 0); }
+})();
