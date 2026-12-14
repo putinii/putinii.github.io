@@ -61,7 +61,7 @@
     modal(`<div class="payok">✅</div><h3 style="text-align:center">Thanh toán thành công!</h3>
       <p class="sub" style="text-align:center">Cảm ơn bạn đã ủng hộ Kho Tiếng Anh Free.</p>
       <a class="paybtn" href="${esc(API + info.link)}" rel="nofollow" target="_blank">⬇ Mở link tải tài liệu</a>
-      <p class="paynote">Link dùng được khoảng <b>${left} giờ</b>, tối đa <b>${info.maxDownloads || 5} lần tải</b>. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
+      <p class="paynote">Link dùng được khoảng <b>${left} giờ${left >= 48 ? " (" + Math.round(left / 24) + " ngày)" : ""}</b>, tối đa <b>${info.maxDownloads || 5} lần tải</b>. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
       <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
   }
 
