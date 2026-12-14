@@ -1248,6 +1248,9 @@ route();
       desc: "Thi vào lớp 10, thi tốt nghiệp THPT và tài liệu ôn hè, chuẩn bị lên lớp mới.",
       sec: [["🏫 Thi vào lớp 10", "v10"], ["🏆 Thi tốt nghiệp THPT", "thpt"], ["☀️ Ôn tập hè", "he"]] }
   ];
+  const HSG_TAB = { k: "hsg", name: "Đề thi học sinh giỏi", icon: "🏆", months: "Các tỉnh · các cấp",
+    desc: "Đề thi học sinh giỏi Tiếng Anh các tỉnh, thành phố, đề ôn HSG có file nghe, đáp án chi tiết, soạn theo cấu trúc mới.",
+    sec: [["🥇 Đề thi học sinh giỏi", "hsg"]] };
   function curSeason(dt) {
     const md = String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
     return SEASONS.find(s => s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to) || SEASONS[2];
@@ -1281,12 +1284,13 @@ route();
   .hot-hero h1{margin:6px 0 8px;font-size:clamp(26px,4.2vw,40px);line-height:1.2}
   .hot-hero p{margin:0;max-width:760px;color:#ffe9e0;font-size:16px}
   .hot-hero .crumb{color:#ffd9cc;padding:0}.hot-hero .crumb a{color:#fff}
-  .seasons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:20px 0 6px}
-  @media (max-width:900px){.seasons{grid-template-columns:repeat(3,1fr)}}
+  .seasons{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 6px}
+  @media (max-width:900px){.seasons{grid-template-columns:repeat(4,1fr)}}
   @media (max-width:520px){.seasons{grid-template-columns:repeat(2,1fr)}}
   .season{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;position:relative}
   .season b{display:block;font-size:14px;line-height:1.3}.season small{color:var(--muted);font-size:12px}
   .season.on{border-color:#e0562f;background:#fff4ee}
+  .season.hsgt{border-color:#c4b5fd;background:#f5f3ff}.season.hsgt.on{border-color:#6d28d9;background:#ede9fe}
   .season .now{position:absolute;top:-9px;right:8px;background:#e0562f;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
   .hotsec{margin-top:26px}.hotsec h2{font-size:22px;margin:0 0 4px}.hotsec .cnt{color:var(--muted);font-size:14px;margin:0 0 12px}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -1325,26 +1329,26 @@ route();
   let pick = null, lvSel = "";
   function viewHot() {
     const now = curSeason(new Date());
-    if (!pick && location.hash === "#hot-hsg" && !now.sec.some(z => z[1] === "hsg")) pick = SEASONS.find(x => x.sec.some(z => z[1] === "hsg"));
+    if (location.hash === "#hot-hsg") pick = HSG_TAB; else if (pick === HSG_TAB) pick = null;
     const s = pick || now;
     const LVN = [["", "Tất cả"], ["tieu-hoc", "Tiểu học"], ["thcs", "THCS"], ["thpt", "THPT"]];
     $("#view").innerHTML = `<div class="hot-hero"><div class="wrap">
         <div class="crumb"><a href="/">Trang chủ</a> › Tài liệu HOT</div>
-        <h1>${s.icon} Tài liệu HOT mùa ${esc(s.name.toLowerCase())}</h1>
+        <h1>${s.icon} ${s === HSG_TAB ? "Tài liệu HOT: đề thi học sinh giỏi" : "Tài liệu HOT mùa " + esc(s.name.toLowerCase())}</h1>
         <p>${esc(s.desc)} Danh sách tự cập nhật theo thời điểm trong năm học — tải miễn phí, không cần đăng ký.</p></div></div>
       <div class="wrap">
-        <div class="seasons">${SEASONS.map(x => `<button class="season ${x === s ? "on" : ""}" data-season="${x.k}">${x === now ? '<span class="now">Đang diễn ra</span>' : ""}<b>${x.icon} ${esc(x.name)}</b><small>${esc(x.months)}</small></button>`).join("")}</div>
+        <div class="seasons">${SEASONS.concat(HSG_TAB).map(x => `<button class="season ${x === s ? "on" : ""}${x === HSG_TAB ? " hsgt" : ""}" data-season="${x.k}">${x === now ? '<span class="now">Đang diễn ra</span>' : ""}<b>${x.icon} ${esc(x.name)}</b><small>${esc(x.months)}</small></button>`).join("")}</div>
         <div class="chips" style="margin-top:12px"><b>Cấp học:</b>${LVN.map(([k, n]) => `<button class="chip ${lvSel === k ? "on" : ""}" data-lv="${k}">${n}</button>`).join("")}</div>
         ${lists(s, lvSel).map(([title, k, l]) => { return `<section class="hotsec"${k === "hsg" ? ' id="hot-hsg"' : ""}><h2>${title}</h2><p class="cnt">${l.length} bộ tài liệu</p>${grid(l.slice(0, 24))}${l.length > 24 ? `<p style="text-align:center;margin:12px 0"><button class="chip on" data-all="${k}">Xem thêm ${l.length - 24} bộ ↓</button></p>` : ""}</section>`; }).join("")}
         ${donateBanner()}
       </div>`;
-    document.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { pick = SEASONS.find(x => x.k === b.dataset.season); viewHot(); });
+    document.querySelectorAll("[data-season]").forEach(b => b.onclick = () => { const h = b.dataset.season === "hsg" ? "#hot-hsg" : ""; pick = h ? HSG_TAB : SEASONS.find(x => x.k === b.dataset.season); history.replaceState(null, "", location.pathname + location.search + h); viewHot(); });
     document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { lvSel = b.dataset.lv; const y = scrollY; viewHot(); scrollTo(0, y); });
     document.querySelectorAll("[data-all]").forEach(b => b.onclick = () => { const k = b.dataset.all, sec = b.closest(".hotsec"); sec.querySelector(".grid").outerHTML = grid(lists(pick || curSeason(new Date()), lvSel).find(x => x[1] === k)[2]); b.parentNode.remove(); });
-    document.title = "Tài liệu Tiếng Anh HOT mùa " + s.name.toLowerCase() + " – " + CONFIG.siteName;
+    document.title = (s === HSG_TAB ? "Đề thi học sinh giỏi Tiếng Anh các tỉnh – Tài liệu HOT" : "Tài liệu Tiếng Anh HOT mùa " + s.name.toLowerCase()) + " – " + CONFIG.siteName;
   }
   const _r = route;
-  route = function () { if (window.__PAGE === "hot" && (!location.hash.slice(1) || location.hash === "#hot-hsg")) { closeDonate(); viewHot(); if (location.hash === "#hot-hsg") setTimeout(() => document.getElementById("hot-hsg")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); return; } return _r(); };
+  route = function () { if (window.__PAGE === "hot" && (!location.hash.slice(1) || location.hash === "#hot-hsg")) { closeDonate(); viewHot(); if (location.hash === "#hot-hsg") setTimeout(() => document.querySelector(".seasons")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); return; } return _r(); };
   window.removeEventListener("hashchange", _r); window.addEventListener("hashchange", route);
   route();
 })();
