@@ -1237,7 +1237,7 @@ route();
       sec: [["📝 Đề thi giữa học kì 1", "gk1"], ["📚 Đề cương & bài tập ôn giữa kì 1", "gk1dc"]] },
     { k: "cuoi-ki-1", name: "Cuối học kì 1", icon: "🔥", from: "11-10", to: "01-14", months: "Giữa tháng 11 – giữa tháng 1",
       desc: "Mùa thi cuối học kì 1: đề thi cuối kì 1 theo từng lớp, đề cương ôn tập học kì 1 và đề thi học sinh giỏi đang được tải nhiều nhất.",
-      sec: [["📝 Đề thi cuối học kì 1", "ck1"], ["📚 Đề cương, chuyên đề & bài tập ôn học kì 1", "ck1dc"], ["🥇 Đề thi học sinh giỏi", "hsg"]] },
+      sec: [["📝 Đề thi cuối học kì 1", "ck1"], ["🥇 Đề thi học sinh giỏi", "hsg"], ["📚 Đề cương, chuyên đề & bài tập ôn học kì 1", "ck1dc"]] },
     { k: "giua-ki-2", name: "Giữa học kì 2 & thi HSG", icon: "🥇", from: "01-15", to: "03-20", months: "Giữa tháng 1 – tháng 3",
       desc: "Giữa học kì 2 và cao điểm thi học sinh giỏi các cấp; học sinh lớp 9, 12 bắt đầu tăng tốc ôn thi.",
       sec: [["📝 Đề thi giữa học kì 2", "gk2"], ["🥇 Đề thi học sinh giỏi", "hsg"], ["🏫 Ôn thi vào lớp 10", "v10"]] },
