@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Thống kê bán hàng – Kho Tiếng Anh Free</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f8fafc;color:#0f172a}
+.w{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 6px}.sub{color:#64748b;margin:0 0 16px;font-size:14px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;min-width:150px}
+.card b{display:block;font-size:22px}.card span{color:#64748b;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #f1f5f9;text-align:right;white-space:nowrap}th{background:#f1f5f9;cursor:pointer;user-select:none}
+td:first-child,th:first-child{text-align:left;white-space:normal}td a{color:#1d4ed8;text-decoration:none}
+.lo{color:#dc2626;font-weight:600}.hi{color:#16a34a;font-weight:600}
+button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+.note{font-size:13px;color:#64748b;margin:12px 0}
+</style></head><body><div class="w">
+<h1>📊 Thống kê bán hàng</h1>
+<p class="sub">Trang riêng của chủ web (không hiện trên menu, không cho Google lập chỉ mục). Đơn đã trả = số đơn từ lịch sử payOS đến 15/12/2026 10:31 cộng đơn mới sau khi bật thống kê; lượt bấm Mua chỉ tính từ khi bật thống kê.</p>
+<div class="cards" id="cards"></div>
+<p><button id="bv">👁 Tải lượt xem (để tính tỷ lệ xem → mua)</button></p>
+<table id="tb"><thead><tr><th data-k="t">Tài liệu</th><th data-k="price">Giá</th><th data-k="v">Lượt xem</th><th data-k="c">Bấm Mua (tạo QR)</th><th data-k="cv">Xem → bấm Mua</th><th data-k="p">Đã trả (mới)</th><th data-k="pc">Bấm Mua → trả</th><th data-k="sold">Tổng đã bán</th><th data-k="rev">Doanh thu</th></tr></thead><tbody></tbody></table>
+<p class="note">Gợi ý đọc số: bộ có <b>lượt xem cao nhưng ít bấm Mua</b> → sửa tiêu đề, ảnh xem trước, demo hoặc giá. Bộ có <b>nhiều lần bấm Mua nhưng ít đơn trả</b> → khách gặp khó khi thanh toán, nên nhắn hỗ trợ qua Zalo.</p>
+</div>
+<script>
+const API = "https://kta-pay.lamhanhv854.workers.dev";
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const vnd = n => Number(n || 0).toLocaleString("vi-VN") + "đ", pct = (a, b) => b ? Math.round(a / b * 100) : null;
+let rows = [], sortK = "sold", dir = -1;
+async function load() {
+  const [paid, data] = await Promise.all([fetch("/paid.json", { cache: "no-cache" }).then(r => r.json()), fetch("/data.json", { cache: "no-cache" }).then(r => r.json())]);
+  let st = {}, prods = {}, ok = true;
+  try { st = (await (await fetch(API + "/api/stats", { cache: "no-store" })).json()).stats || {}; prods = await (await fetch(API + "/api/products", { cache: "no-store" })).json(); } catch (e) { ok = false; }
+  const T = {}; (data.__new || []).forEach(r => T[r[0]] = r[1]); const S = data.__slug || {};
+  const ids = new Set([...Object.keys(paid), ...Object.keys(prods)]);
+  rows = [...ids].map(id => {
+    const x = Object.assign({}, paid[id] || {}, prods[id] || {}), s = st[id] || {};
+    const sold = x.sold || ((s.seed || 0) + (s.paid || 0));
+    return { id, t: x.title || T[id] || x.name || id, slug: S[id], price: x.price || 0, c: s.created || 0, p: s.paid || 0, sold, rev: sold * (x.price || 0), v: null };
+  });
+  const tot = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
+  $("#cards").innerHTML = `<div class="card"><b>${rows.length}</b><span>bộ có thu phí</span></div><div class="card"><b>${tot("sold")}</b><span>đơn đã bán</span></div><div class="card"><b>${vnd(tot("rev"))}</b><span>doanh thu ước tính</span></div><div class="card"><b>${tot("c")}</b><span>lần bấm Mua (từ khi bật)</span></div><div class="card"><b>${pct(tot("p"), tot("c")) ?? "–"}%</b><span>bấm Mua → trả tiền</span></div>` + (ok ? "" : `<div class="card"><b>⚠️</b><span>Chưa đọc được máy chủ thanh toán</span></div>`);
+  render();
+}
+function render() {
+  rows.forEach(r => { r.cv = r.v ? pct(r.c, r.v) : null; r.pc = r.c ? pct(r.p, r.c) : null; });
+  rows.sort((a, b) => ((a[sortK] ?? -1) > (b[sortK] ?? -1) ? 1 : (a[sortK] ?? -1) < (b[sortK] ?? -1) ? -1 : 0) * dir);
+  $("#tb tbody").innerHTML = rows.map(r => `<tr><td>${r.slug ? `<a href="/tai-lieu/${esc(r.slug)}" target="_blank">${esc(r.t)}</a>` : esc(r.t)}</td><td>${vnd(r.price)}</td><td>${r.v ?? "–"}</td><td>${r.c}</td><td class="${r.cv != null && r.v >= 30 && r.cv < 2 ? "lo" : ""}">${r.cv != null ? r.cv + "%" : "–"}</td><td>${r.p}</td><td class="${r.pc != null && r.c >= 3 ? (r.pc < 30 ? "lo" : r.pc >= 60 ? "hi" : "") : ""}">${r.pc != null ? r.pc + "%" : "–"}</td><td><b>${r.sold}</b></td><td>${vnd(r.rev)}</td></tr>`).join("");
+}
+document.querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = sortK === k ? -dir : -1; sortK = k; render(); });
+$("#bv").onclick = async () => {
+  const b = $("#bv"); b.disabled = true;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]; b.textContent = `Đang tải lượt xem ${i + 1}/${rows.length}…`;
+    try { const key = String(r.id).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 60); const j = await (await fetch("https://abacus.jasoncameron.dev/get/hoclieuxanh-tailieu/" + key)).json(); r.v = Number(j.value) || 0; } catch (e) { r.v = 0; }
+    await new Promise(z => setTimeout(z, 250));
+  }
+  b.textContent = "✅ Đã tải lượt xem"; render();
+};
+load();
+</script></body></html>

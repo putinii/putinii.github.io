@@ -26,7 +26,8 @@
       clearTimeout(to);
       remote = await r.json(); payReachable = true;
     } catch { payReachable = false; }
-    products = Object.assign({}, local, remote || {});
+    products = Object.assign({}, local);
+    for (const [k, v] of Object.entries(remote || {})) products[k] = Object.assign({}, local[k] || {}, v);
     if (remote) { try { sessionStorage.setItem("kta_sp", JSON.stringify({ t: Date.now(), p: products })); } catch {} }
     return products;
   }
@@ -43,7 +44,7 @@
   @keyframes payspin{to{transform:rotate(360deg)}}
   .paybtn{display:block;text-align:center;background:#16a34a;color:#fff!important;border-radius:12px;padding:13px;font-weight:700;text-decoration:none;margin:12px 0 6px;border:0;width:100%;font-size:16px;cursor:pointer}
   .paydemo{background:#fff!important;color:#15803d!important;border:2px solid #16a34a!important;margin-top:8px!important}.paybtn.alt{background:#eef2ff;color:#3730a3!important}.paynote{font-size:13px;color:#64748b;margin:6px 0 0}
-  .payok{font-size:44px;text-align:center;margin:4px 0}.paylock{font-size:13px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin:10px 0}`;
+  .payhelp{font-size:13.5px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 12px;margin:10px 0 0;color:#166534}.payinfo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px;line-height:1.55}.payinfo b{color:#0f172a}.paysold{color:#c2410c;font-weight:700}.paycb{margin:12px 0;padding:12px;border:2px dashed #f59e0b;border-radius:14px;background:#fffbeb}.paycb h4{margin:0 0 6px;font-size:15px}.paycb .old{text-decoration:line-through;color:#94a3b8;font-weight:400;margin-left:6px}.paycb ul{margin:4px 0 8px 18px;padding:0;font-size:13.5px}.paycb .paybtn{background:#f59e0b;margin:6px 0 0}.payau{margin:10px 0}.payau iframe{width:100%;height:90px;border:0;border-radius:10px;background:#f1f5f9}.payok{font-size:44px;text-align:center;margin:4px 0}.paylock{font-size:13px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin:10px 0}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function modal(html) {
@@ -65,13 +66,13 @@
       <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
   }
 
-  function poll(doc, order) {
+  function poll(doc, order, prod) {
     clearInterval(timer);
     const t0 = Date.now(), until = t0 + (order.expiresInSec || 900) * 1000;
     const tick = async () => {
       const cd = $("#payCd");
       if (cd) { const s = Math.max(0, Math.round((until - Date.now()) / 1000)); cd.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-      if (Date.now() > until + 60000) { clearInterval(timer); const w = $("#payWait"); if (w) w.innerHTML = "Mã QR đã hết hạn. Đóng lại và bấm mua để tạo mã mới."; return; }
+      if (Date.now() > until + 60000) { clearInterval(timer); const w = $("#payWait"); if (w) renew(w, doc, prod); return; }
       if ((Date.now() - t0) % 3000 > 1000) return;
       try {
         const r = await fetch(API + "/api/order/" + order.orderCode, { cache: "no-store" });
@@ -82,13 +83,19 @@
           try { window.gtag && gtag("event", "mua_tai_lieu", { value: order.amount, currency: "VND", page_location: location.href }); } catch {}
           showPaid(doc, all[doc.id]); markBought(doc);
         } else if (j.status === "CANCELLED" || j.status === "EXPIRED") {
-          clearInterval(timer); const w = $("#payWait"); if (w) w.innerHTML = "Đơn đã huỷ hoặc hết hạn. Bấm mua để tạo mã mới.";
+          clearInterval(timer); const w = $("#payWait"); if (w) renew(w, doc, prod);
         }
       } catch {}
     };
     timer = setInterval(tick, 1000); tick();
   }
 
+  function renew(w, doc, prod) {
+    w.innerHTML = 'Mã QR đã hết hạn.';
+    if (!prod) return;
+    const b = document.createElement("button"); b.className = "paybtn"; b.type = "button"; b.textContent = "🔄 Tạo mã QR mới";
+    b.onclick = () => buy(doc, prod); w.insertAdjacentElement("afterend", b);
+  }
   async function buy(doc, prod) {
     modal(`<h3>Đang tạo mã thanh toán…</h3><div class="paywait"><i></i>Vui lòng đợi vài giây</div>`);
     let order;
@@ -113,14 +120,16 @@
       </div>
       <div class="paywait" id="payWait"><i></i>Đang chờ thanh toán… <span id="payCd"></span></div>
       <p class="paynote">Mở app ngân hàng bất kỳ, quét mã QR. Số tiền và nội dung đã điền sẵn, <b>đừng sửa nội dung</b>. Chuyển xong, link tải tự hiện ra sau vài giây.</p>
-      ${order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}`);
+      ${order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}
+      <p class="payhelp">💬 Khó thanh toán hoặc muốn chuyển khoản trực tiếp? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener"><b>0388 202 311</b></a>, gửi tài liệu ngay.</p>`);
     const box = $("#payQr");
     if (window.QRCode) new QRCode(box, { text: order.qrCode, width: 220, height: 220, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
     else box.innerHTML = `<img alt="Mã QR thanh toán" width="220" height="220" src="https://img.vietqr.io/image/${esc(order.bin)}-${esc(order.accountNumber)}-qr_only.png?amount=${order.amount}&addInfo=${encodeURIComponent(order.description)}">`;
-    poll(doc, order);
+    poll(doc, order, prod);
   }
 
   function markBought(doc) {
+    if (String(doc.id).startsWith("cb-")) return;
     const v = store()[doc.id];
     const ok = v && v.exp > Date.now();
     document.querySelectorAll("#view [data-paybuy]").forEach(b => {
@@ -152,13 +161,45 @@
         if (!box.querySelector(".paylock")) nb.insertAdjacentHTML("afterend", `<div class="paylock">Đây là bộ tài liệu tự soạn có thu phí ${vnd(prod.price)}/lượt mua. Phần lớn tài liệu khác trên web vẫn <b>tải miễn phí</b>.</div>`);
       }
     });
+    extras(doc, prod, P);
     document.querySelectorAll('#view a[href*="drive.google.com"]').forEach(a => { a.removeAttribute("href"); a.removeAttribute("target"); a.style.pointerEvents = "none"; });
     markBought(doc);
     // quay lại từ trang thanh toán (?don=...) hoặc đơn đang chờ
     const pend = store()._pending, q = new URLSearchParams(location.search).get("don");
-    if (pend && pend.docId === doc.id && Date.now() - pend.t < 20 * 60000 && (q || !$("#payOv"))) {
-      if (q && String(pend.order.orderCode) === q) { modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`); poll(doc, pend.order); }
+    if (pend && (pend.docId === doc.id || ((P[pend.docId] || {}).combo || []).includes(doc.id)) && Date.now() - pend.t < 35 * 60000 && (q || !$("#payOv"))) {
+      if (q && String(pend.order.orderCode) === q) { modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`); poll(pend.docId === doc.id ? doc : { id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId]); }
     }
+  }
+
+  function extras(doc, prod, P) {
+    const nb = document.querySelector("#view [data-paybuy]"); if (!nb || document.querySelector("#view .payinfo")) return;
+    const e = ((window.__PVJ || {})[doc.id] || {}).e || {};
+    const parts = [];
+    if (e.docx) parts.push(`<b>${e.docx}</b> file Word`); if (e.pdf) parts.push(`<b>${e.pdf}</b> file PDF`);
+    if (e.mp3) parts.push(`<b>${e.mp3}</b> file nghe MP3`); if (e.pptx) parts.push(`<b>${e.pptx}</b> bài PowerPoint`); if (e.zip) parts.push(`<b>${e.zip}</b> file nén`);
+    let html = "";
+    if (parts.length) html += `📦 Trọn bộ gồm: ${parts.join(" · ")}`;
+    if (prod.sold >= 2) html += `${html ? "<br>" : ""}<span class="paysold">🔥 ${prod.sold} thầy cô đã mua bộ này</span>`;
+    const anchor = nb.parentElement.querySelector(".paylock") || nb;
+    if (html) anchor.insertAdjacentHTML("afterend", `<div class="payinfo">${html}</div>`);
+    const tail = nb.parentElement.querySelector(".payinfo") || anchor;
+    if (Array.isArray(prod.au) && prod.au.length) tail.insertAdjacentHTML("afterend", `<div class="payau"><b>🎧 Nghe thử file nghe Đề 01</b>${prod.au.slice(0, 2).map(id => `<iframe loading="lazy" src="https://drive.google.com/file/d/${esc(id)}/preview" title="Nghe thử"></iframe>`).join("")}</div>`);
+    // combo tiết kiệm có chứa bộ này
+    const combos = Object.entries(P).filter(([, x]) => Array.isArray(x.combo) && x.combo.includes(doc.id) && x.combo.every(i => P[i]));
+    combos.sort((a, b) => a[1].combo.length - b[1].combo.length);
+    let last = nb.parentElement.querySelector(".payau") || nb.parentElement.querySelector(".payinfo") || anchor;
+    combos.forEach(([cid, x]) => {
+      const sum = x.combo.reduce((t, i) => t + Number(P[i].price || 0), 0);
+      const names = x.combo.map(i => { const d = (typeof DOCS !== "undefined" && DOCS.find(z => z.id === i)) || {}; return `<li>${esc(d.title || P[i].demoLabel || "Bộ tài liệu")}</li>`; }).join("");
+      const box = document.createElement("div"); box.className = "paycb";
+      box.innerHTML = `<h4>💰 Tiết kiệm hơn: ${esc(x.title)}</h4><div><b style="color:#b45309;font-size:17px">${vnd(x.price)}</b>${sum > x.price ? `<span class="old">${vnd(sum)}</span> <b style="color:#16a34a">(-${Math.round((1 - x.price / sum) * 100)}%)</b>` : ""}</div><ul>${names}</ul>`;
+      const b = document.createElement("button"); b.className = "paybtn"; b.type = "button";
+      const cdoc = { id: cid, title: x.title };
+      const v = store()[cid];
+      b.innerHTML = v && v.exp > Date.now() ? "⬇ Mở lại link combo đã mua" : `🛒 Mua combo – ${vnd(x.price)}`;
+      b.onclick = () => { const w = store()[cid]; if (w && w.exp > Date.now()) showPaid(cdoc, w); else buy(cdoc, x); };
+      box.appendChild(b); last.insertAdjacentElement("afterend", box); last = box;
+    });
   }
 
   function currentDoc() {
