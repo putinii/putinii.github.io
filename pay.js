@@ -187,10 +187,11 @@
     // combo tiết kiệm có chứa bộ này
     const combos = Object.entries(P).filter(([, x]) => Array.isArray(x.combo) && x.combo.includes(doc.id) && x.combo.every(i => P[i]));
     combos.sort((a, b) => a[1].combo.length - b[1].combo.length);
+    const nAll = combos.length; if (combos.length > 2) combos.splice(1, combos.length - 2);
     let last = nb.parentElement.querySelector(".payau") || nb.parentElement.querySelector(".payinfo") || anchor;
     combos.forEach(([cid, x]) => {
       const sum = x.combo.reduce((t, i) => t + Number(P[i].price || 0), 0);
-      const names = x.combo.map(i => { const d = (typeof DOCS !== "undefined" && DOCS.find(z => z.id === i)) || {}; return `<li>${esc(d.title || P[i].demoLabel || "Bộ tài liệu")}</li>`; }).join("");
+      const names = x.combo.map(i => { const d = (typeof DOCS !== "undefined" && DOCS.find(z => z.id === i)) || {}; return `<li>${esc(d.title || P[i].demoLabel || "Bộ tài liệu")}</li>`; }).slice(0, 5).join("") + (x.combo.length > 5 ? `<li>… và ${x.combo.length - 5} bộ khác</li>` : "");
       const box = document.createElement("div"); box.className = "paycb";
       box.innerHTML = `<h4>💰 Tiết kiệm hơn: ${esc(x.title)}</h4><div><b style="color:#b45309;font-size:17px">${vnd(x.price)}</b>${sum > x.price ? `<span class="old">${vnd(sum)}</span> <b style="color:#16a34a">(-${Math.round((1 - x.price / sum) * 100)}%)</b>` : ""}</div><ul>${names}</ul>`;
       const b = document.createElement("button"); b.className = "paybtn"; b.type = "button";
@@ -200,7 +201,7 @@
       b.onclick = () => { const w = store()[cid]; if (w && w.exp > Date.now()) showPaid(cdoc, w); else buy(cdoc, x); };
       box.appendChild(b); last.insertAdjacentElement("afterend", box); last = box;
     });
-    if (combos.length) last.insertAdjacentHTML("afterend", `<p class="paynote" style="text-align:center"><a href="/combo">💰 Xem tất cả combo tiết kiệm →</a></p>`);
+    if (combos.length) last.insertAdjacentHTML("afterend", `<p class="paynote" style="text-align:center"><a href="/combo">💰 ${nAll > 2 ? "Còn " + (nAll - 2) + " combo khác có bộ này – xem" : "Xem"} tất cả combo tiết kiệm →</a></p>`);
   }
 
   function currentDoc() {

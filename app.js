@@ -618,6 +618,38 @@ function viewHome(anchor) {
 }
 
 /* ---------- Trang danh mục ---------- */
+/* ---------- Combo tiết kiệm trên trang danh mục ---------- */
+let CBJ = null;
+const cbMoney = n => n.toLocaleString("vi-VN") + "đ";
+function cbCard(cid, c) {
+  const P = (window.__PVJ && window.__PVJ.__paid) || {}, sum = c.sum || 0;
+  const items = c.items.map((id, i) => { const sl = (window.__SLUG || {})[id]; return `<li><a href="${sl ? "/tai-lieu/" + sl : "/#tl-" + id}">${esc(c.l[i])}</a></li>`; }).join("");
+  return `<div class="cbc" id="${cid}"><div class="cbh"><span class="cboff">-${c.off}%</span><h3>${esc(c.t)}</h3></div>
+    <div class="cbp"><b>${cbMoney(c.price)}</b>${sum ? `<s>${cbMoney(sum)}</s><span>Tiết kiệm ${cbMoney(sum - c.price)}</span>` : ""}</div>
+    <ul>${items}</ul><button class="cbbuy" type="button" data-combo="${cid}">🛒 Mua combo – ${cbMoney(c.price)}</button><p class="cbn">Quét QR 1 lần, nhận link tải cả ${c.items.length} bộ.</p></div>`;
+}
+function cbBind(root) {
+  (root || document).querySelectorAll("[data-combo]").forEach(b => {
+    b.onclick = () => { if (window.KTA) window.KTA.buyCombo(b.dataset.combo); else location.href = "https://zalo.me/0388202311"; };
+    if (window.KTA && window.KTA.bought && window.KTA.bought(b.dataset.combo)) { b.textContent = "⬇ Mở lại link combo đã mua"; b.classList.add("ok"); }
+  });
+}
+document.addEventListener("kta-ready", () => cbBind());
+async function fillCombos(key) {
+  const box = document.getElementById("cbsec"); if (!box) return;
+  try { if (!CBJ) CBJ = await (await fetch("/combos.json", { cache: "no-cache" })).json(); } catch { return; }
+  if (document.getElementById("cbsec") !== box) return;
+  const L = Object.entries(CBJ).filter(([, c]) => (c.cats || []).includes(key))
+    .sort((a, b) => (a[1].cats.length - b[1].cats.length) || (a[1].price - b[1].price));
+  if (!L.length) return;
+  const name = (catInfo(key) || {}).short || "";
+  box.innerHTML = `<section class="cbsec"><div class="cbsh"><h2>💰 Combo tiết kiệm ${esc(name)}</h2><span>${L.length} combo · giảm đến ${Math.max(...L.map(x => x[1].off))}% · quét QR 1 lần</span><a href="/combo">Tất cả combo →</a></div>
+    <div class="cbgrid">${L.map(([k, c], i) => cbCard(k, c).replace('class="cbc"', i >= 3 ? 'class="cbc cbx"' : 'class="cbc"')).join("")}</div>
+    ${L.length > 3 ? `<div style="text-align:center;margin:12px 0 0"><button class="chip on" id="cbmore">Xem thêm ${L.length - 3} combo ↓</button></div>` : ""}</section>`;
+  box.querySelector("#cbmore")?.addEventListener("click", e => { box.querySelectorAll(".cbx").forEach(x => x.classList.remove("cbx")); e.target.remove(); });
+  cbBind(box);
+}
+
 function viewCat(key) {
   const c = catInfo(key);
   if (!c) return; // chờ data.json, giữ nội dung dựng sẵn
@@ -638,6 +670,7 @@ function viewCat(key) {
       ${types.length > 1 ? `<div class="chips"><b>Loại:</b><button class="chip ${state.type==="all"?"on":""}" data-type="all">Tất cả</button>${types.map(t => `<button class="chip ${state.type===t?"on":""}" data-type="${t}">${TYPES[t].icon} ${esc(TYPES[t].name)}</button>`).join("")}</div>` : ""}
       ${series.length > 1 ? `<div class="chips"><b>Bộ sách:</b><button class="chip ${state.series==="all"?"on":""}" data-series="all">Tất cả</button>${series.map(s => `<button class="chip ${state.series===s?"on":""}" data-series="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
     </div>
+    <div id="cbsec"></div>
     <p style="color:var(--muted);margin:0 0 12px">${list.length} ${key === "game-day-hoc" ? "game PowerPoint" : "bộ tài liệu"}</p>
     ${grid(list.slice(0, shown))}
     ${list.length > shown ? `<div style="text-align:center;margin:18px 0"><button class="chip on" id="more">Xem thêm ${Math.min(PAGE, list.length - shown)} bộ ↓</button></div>` : ""}
@@ -647,6 +680,7 @@ function viewCat(key) {
   document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { state.type = b.dataset.type; shown = PAGE; viewCat(key); });
   document.querySelectorAll("[data-series]").forEach(b => b.onclick = () => { state.series = b.dataset.series; shown = PAGE; viewCat(key); });
   const y = window.scrollY; $("#more")?.addEventListener("click", () => { shown += PAGE; viewCat(key); window.scrollTo(0, y); });
+  fillCombos(key);
 }
 
 /* ---------- Kho game dạy học: 2 mục con ---------- */
@@ -1380,7 +1414,7 @@ route();
         <p>Đề HSG các tỉnh 2026-2027 · form mới · có file nghe · đáp án chi tiết</p>
         <a class="hp-go" href="${HOT_URL}#hot-hsg">Xem ngay →</a></div></div>
       <div class="hpc cb"><div class="hp-ic">💰</div><div class="hp-b"><span class="hp-tag">💰 Combo tiết kiệm</span>
-        <h3>Combo tài liệu giảm đến 33%</h3>
+        <h3>Combo tài liệu giảm đến 55%</h3>
         <p>Mua nhiều bộ cùng lúc · quét QR 1 lần · nhận link tải tất cả ngay</p>
         <a class="hp-go" href="/combo">Xem combo →</a></div></div></div>`;
   }
