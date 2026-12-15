@@ -103,3 +103,10 @@ LƯU Ý KỸ THUẬT: khi đổi tiêu đề, Strapi tự tạo lại slug theo 
 - Đối chiếu số trang: trong danh sách 47 trang, 45 trang đã thay; còn 46630 (Anh 8 cả năm) và 39949 (Anh 10). Ngoài danh sách đã thay 32594, 42438, 8207. Bảng "Đã thay trên Strapi" trong BAN-GIAO.md liệt kê 35 id (34 trang trong danh sách + 32594), không phải 41.
 - File cũ vẫn còn trong Media Library, chưa xoá.
 - 46630: Bài tập thực hành Tiếng Anh 8 Global Success cả năm Unit 1–12 (tự soạn thêm Unit 7–12). 39949: Bài tập Tiếng Anh 10 Global Success cả năm Unit 1–10 (tự soạn). File: tu-soan/anh-8/, tu-soan/anh-10/. Đến nay cả 47 trang trong danh sách đã thay.
+
+## Đã thay danh sách bổ sung (16/12/2026, dự án "Giáo viên ra đề")
+- Anh 8: 43347 (U2 – Đề số 2), 43346 (U3 – Đề số 2), 43343 (U4 – Đề số 2), 43341 (U5 – Đề số 2), 43338 (Đề kiểm tra U6), 43335 (Đề kiểm tra U7), 43333 (Đề kiểm tra U8), 43344 (Đề ôn tập Review 1). 47277: file Anh 8 cả năm.
+- Anh 10: 40507 (U1), 40504 (U2), 40506 (U6), 32542 (U3), 32540 (U2 – Đề số 2).
+- 45737: Chuyên đề thì quá khứ tiếp diễn tự soạn. 38868: Bài tập và ngữ pháp Tiếng Anh 5 theo chủ điểm tự soạn.
+- Nhóm Anh 4 (38149–38158): anh Cương xác nhận là tác giả, giữ nguyên, không thay.
+- Media Library: đã xoá file cũ của các trang đã thay (chỉ xoá file không còn trang nào dùng).
