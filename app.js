@@ -1360,7 +1360,7 @@ route();
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   const nav = document.getElementById("nav");
-  if (nav && !nav.querySelector(".hotnav")) nav.children[0]?.insertAdjacentHTML("afterend", `<a href="${HOT_URL}" class="hotnav">🔥 Tài liệu HOT</a>`);
+  if (nav && !nav.querySelector(".hotnav")) nav.children[0]?.insertAdjacentHTML("afterend", `<a href="${HOT_URL}" class="hotnav">🔥 Tài liệu HOT</a><a href="/combo" class="cbnav">💰 Combo</a>`);
   const foot = document.querySelector("#foot div:last-child");
   if (foot) foot.insertAdjacentHTML("afterbegin", `<a href="${HOT_URL}">🔥 Tài liệu HOT theo mùa</a>`);
 

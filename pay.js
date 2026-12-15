@@ -200,6 +200,7 @@
       b.onclick = () => { const w = store()[cid]; if (w && w.exp > Date.now()) showPaid(cdoc, w); else buy(cdoc, x); };
       box.appendChild(b); last.insertAdjacentElement("afterend", box); last = box;
     });
+    if (combos.length) last.insertAdjacentHTML("afterend", `<p class="paynote" style="text-align:center"><a href="/combo">💰 Xem tất cả combo tiết kiệm →</a></p>`);
   }
 
   function currentDoc() {
@@ -210,5 +211,18 @@
     const orig = viewDoc;
     viewDoc = function (d) { const r = orig.apply(this, arguments); setTimeout(() => apply(d), 0); return r; };
   }
+  // dùng cho trang /combo
+  window.KTA = {
+    products: getProducts,
+    buyCombo: async (cid) => { const P = await getProducts(), x = P[cid]; if (!x) { modal(`<h3>Combo tạm chưa mở bán</h3><p class="sub">Bạn thử tải lại trang hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a>.</p>`); return; }
+      const cdoc = { id: cid, title: x.title }, v = store()[cid]; if (v && v.exp > Date.now()) showPaid(cdoc, v); else buy(cdoc, x); },
+    bought: cid => { const v = store()[cid]; return !!(v && v.exp > Date.now()); }
+  };
+  document.dispatchEvent(new Event("kta-ready"));
+  // quay lại từ trang thanh toán của combo (payOS trả về trang chủ hoặc /combo)
+  (async () => { const pend = store()._pending, q = new URLSearchParams(location.search).get("don");
+    if (pend && q && String(pend.order.orderCode) === q && String(pend.docId).startsWith("cb-") && !location.pathname.startsWith("/tai-lieu/")) {
+      const P = await getProducts(); modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`);
+      poll({ id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId]); } })();
   apply(currentDoc());
 })();
