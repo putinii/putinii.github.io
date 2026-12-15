@@ -102,3 +102,4 @@ LƯU Ý KỸ THUẬT: khi đổi tiêu đề, Strapi tự tạo lại slug theo 
 - 33295: slide "Thì hiện tại tiếp diễn" tự soạn (14 trang, pptx + pdf). File: tu-soan/slide/.
 - Đối chiếu số trang: trong danh sách 47 trang, 45 trang đã thay; còn 46630 (Anh 8 cả năm) và 39949 (Anh 10). Ngoài danh sách đã thay 32594, 42438, 8207. Bảng "Đã thay trên Strapi" trong BAN-GIAO.md liệt kê 35 id (34 trang trong danh sách + 32594), không phải 41.
 - File cũ vẫn còn trong Media Library, chưa xoá.
+- 46630: Bài tập thực hành Tiếng Anh 8 Global Success cả năm Unit 1–12 (tự soạn thêm Unit 7–12). 39949: Bài tập Tiếng Anh 10 Global Success cả năm Unit 1–10 (tự soạn). File: tu-soan/anh-8/, tu-soan/anh-10/. Đến nay cả 47 trang trong danh sách đã thay.
