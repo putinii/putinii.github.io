@@ -54,6 +54,20 @@
     ov.innerHTML = `<div class="paybox"><button class="x" aria-label="Đóng">×</button>${html}</div>`;
     ov.style.display = "flex";
   }
+  const isMobile = () => { try { return matchMedia("(pointer:coarse)").matches || innerWidth < 768; } catch { return false; } };
+  // combo nhỏ nhất có chứa bộ này, để gợi ý nâng cấp ngay trong khung thanh toán
+  function bestCombo(doc, P) {
+    if (!P || String(doc.id).startsWith("cb-")) return null;
+    const list = Object.entries(P).filter(([, x]) => Array.isArray(x.combo) && x.combo.includes(doc.id) && x.combo.every(i => P[i]));
+    list.sort((a, b) => a[1].combo.length - b[1].combo.length || a[1].price - b[1].price);
+    return list[0] || null;
+  }
+  function saveQr() {
+    const box = $("#payQr"); if (!box) return;
+    const c = box.querySelector("canvas"), im = box.querySelector("img");
+    const url = c ? c.toDataURL("image/png") : im && im.src; if (!url) return;
+    const a = document.createElement("a"); a.href = url; a.download = "ma-qr-thanh-toan.png"; document.body.appendChild(a); a.click(); a.remove();
+  }
   let timer = null;
   function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; }
 
@@ -80,7 +94,8 @@
         if (j.status === "PAID") {
           clearInterval(timer);
           const all = store(); all[doc.id] = { link: j.link, exp: j.exp, orderCode: order.orderCode, maxDownloads: j.maxDownloads }; delete all["_pending"]; save(all);
-          try { window.gtag && gtag("event", "mua_tai_lieu", { value: order.amount, currency: "VND", page_location: location.href }); } catch {}
+          try { window.gtag && gtag("event", "mua_tai_lieu", { value: order.amount, currency: "VND", page_location: location.href });
+            window.gtag && gtag("event", "purchase", { transaction_id: String(order.orderCode), value: order.amount, currency: "VND", items: [{ item_id: String(doc.id), item_name: doc.title || (prod && (prod.title || prod.name)) || String(doc.id), item_category: String(doc.id).startsWith("cb-") ? "combo" : "le", price: order.amount, quantity: 1 }] }); } catch {}
           showPaid(doc, all[doc.id]); markBought(doc);
         } else if (j.status === "CANCELLED" || j.status === "EXPIRED") {
           clearInterval(timer); const w = $("#payWait"); if (w) renew(w, doc, prod);
@@ -109,9 +124,22 @@
       return;
     }
     const all = store(); all._pending = { docId: doc.id, order, t: Date.now() }; save(all);
+    try { window.gtag && gtag("event", "begin_checkout", { value: order.amount, currency: "VND", items: [{ item_id: String(doc.id), item_name: doc.title || prod.title || prod.name || String(doc.id), price: order.amount, quantity: 1 }] }); } catch {}
+    const mob = isMobile();
+    const P = products || {}, bc = bestCombo(doc, P);
+    let bump = "";
+    if (bc) {
+      const [cid, x] = bc, extra = Number(x.price) - Number(order.amount);
+      const sum = x.combo.reduce((t, i) => t + Number(P[i].price || 0), 0);
+      if (extra > 0) bump = `<div class="paycb" id="payBump"><h4>💡 Thêm ${vnd(extra)} để lấy trọn combo ${x.combo.length} bộ</h4><div class="paynote" style="margin:0 0 6px">${esc(x.title)}${sum > x.price ? ` · <span class="old">${vnd(sum)}</span> <b style="color:#16a34a">(-${Math.round((1 - x.price / sum) * 100)}%)</b>` : ""}</div><button class="paybtn" type="button" data-bump="${esc(cid)}">🛒 Đổi sang combo – ${vnd(x.price)}</button></div>`;
+    }
+    const mobBtns = mob && order.checkoutUrl ? `<a class="paybtn" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">📱 Mở app ngân hàng để thanh toán</a>
+      <p class="paynote" style="text-align:center;margin-top:0">Hoặc lưu ảnh mã QR bên dưới, rồi mở app ngân hàng chọn quét ảnh.</p>` : "";
     modal(`<h3>Mua trọn bộ tài liệu – ${vnd(order.amount)}</h3>
       <p class="sub">${esc(doc.title || prod.name)}</p>
+      ${mobBtns}
       <div class="payqr" id="payQr"></div>
+      ${mob ? `<button class="paybtn alt" type="button" id="paySaveQr">⬇ Lưu ảnh mã QR</button>` : ""}
       <div class="payrows">
         <div><span>Số tiền</span><b>${vnd(order.amount)}</b></div>
         <div><span>Nội dung</span><b>${esc(order.description)}</b></div>
@@ -120,11 +148,15 @@
       </div>
       <div class="paywait" id="payWait"><i></i>Đang chờ thanh toán… <span id="payCd"></span></div>
       <p class="paynote">Mở app ngân hàng bất kỳ, quét mã QR. Số tiền và nội dung đã điền sẵn, <b>đừng sửa nội dung</b>. Chuyển xong, link tải tự hiện ra sau vài giây.</p>
-      ${order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}
+      ${!mob && order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}
+      ${bump}
       <p class="payhelp">💬 Khó thanh toán hoặc muốn chuyển khoản trực tiếp? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener"><b>0388 202 311</b></a>, gửi tài liệu ngay.</p>`);
     const box = $("#payQr");
     if (window.QRCode) new QRCode(box, { text: order.qrCode, width: 220, height: 220, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
     else box.innerHTML = `<img alt="Mã QR thanh toán" width="220" height="220" src="https://img.vietqr.io/image/${esc(order.bin)}-${esc(order.accountNumber)}-qr_only.png?amount=${order.amount}&addInfo=${encodeURIComponent(order.description)}">`;
+    const sq = $("#paySaveQr"); if (sq) sq.onclick = saveQr;
+    const bb = document.querySelector("[data-bump]");
+    if (bb) bb.onclick = () => { const cid = bb.dataset.bump, x = P[cid]; try { window.gtag && gtag("event", "nang_cap_combo", { combo_id: cid, page_location: location.href }); } catch {} buy({ id: cid, title: x.title }, x); };
     poll(doc, order, prod);
   }
 
