@@ -96,3 +96,9 @@ LƯU Ý KỸ THUẬT: khi đổi tiêu đề, Strapi tự tạo lại slug theo 
 ## Đã thay thêm (15/12/2026 tối)
 - Bộ 3 + 4 Anh 7: 32905 (U1), 32902 (U2), 32904 (U3), 32901 (U4), 32900 (U6), 32899 (U12), 32594 (U1, bài tập thực hành), 32593, 8205, 34484 (trọn bộ cả năm 12 unit). File: ban-quyen/bo-3-4-anh-7/.
 - Bộ 5 Anh 3: 32699 (U6), 32698 (U7), 32697 (U8), 32696 (U9), 32694 (U10 + Review 2). File: ban-quyen/bo-5-anh-3/.
+
+## Đã thay thêm (16/12/2026, dự án "Giáo viên ra đề")
+- Bộ 6 Anh 6: 57524 (U1), 57518 (U2 My house), 57523 (U4), 57522 (U5 Natural wonders of Viet Nam), 57520 (U6), 57519 (U8), 57521 (U10), 57517 (U12), 57525 (Tập 1, U1–6), 57516 (trang tổng, chỉ đổi tiêu đề và mô tả). Thêm 42438 và 8207 dùng file cả năm U1–12. Slug giữ nguyên, metadata xoá. File: nhánh tai-lieu-tu-soan, tu-soan/anh-6/ (đã sửa tên Unit 2 và Unit 5 cho đúng sách).
+- 33295: slide "Thì hiện tại tiếp diễn" tự soạn (14 trang, pptx + pdf). File: tu-soan/slide/.
+- Đối chiếu số trang: trong danh sách 47 trang, 45 trang đã thay; còn 46630 (Anh 8 cả năm) và 39949 (Anh 10). Ngoài danh sách đã thay 32594, 42438, 8207. Bảng "Đã thay trên Strapi" trong BAN-GIAO.md liệt kê 35 id (34 trang trong danh sách + 32594), không phải 41.
+- File cũ vẫn còn trong Media Library, chưa xoá.
