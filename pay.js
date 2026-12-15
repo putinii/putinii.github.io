@@ -215,7 +215,7 @@
     const anchor = nb.parentElement.querySelector(".paylock") || nb;
     if (html) anchor.insertAdjacentHTML("afterend", `<div class="payinfo">${html}</div>`);
     const tail = nb.parentElement.querySelector(".payinfo") || anchor;
-    if (Array.isArray(prod.au) && prod.au.length) tail.insertAdjacentHTML("afterend", `<div class="payau"><b>🎧 Nghe thử file nghe Đề 01</b>${prod.au.slice(0, 2).map(id => `<iframe loading="lazy" src="https://drive.google.com/file/d/${esc(id)}/preview" title="Nghe thử"></iframe>`).join("")}</div>`);
+    if (Array.isArray(prod.au) && prod.au.length) tail.insertAdjacentHTML("afterend", `<div class="payau"><b>🎧 ${esc(prod.auLabel || "Nghe thử file nghe Đề 01")}</b>${prod.au.slice(0, 3).map(id => `<iframe loading="lazy" src="https://drive.google.com/file/d/${esc(id)}/preview" title="Nghe thử"></iframe>`).join("")}</div>`);
     // combo tiết kiệm có chứa bộ này
     const combos = Object.entries(P).filter(([, x]) => Array.isArray(x.combo) && x.combo.includes(doc.id) && x.combo.every(i => P[i]));
     combos.sort((a, b) => a[1].combo.length - b[1].combo.length);
