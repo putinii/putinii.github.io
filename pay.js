@@ -44,7 +44,7 @@
   @keyframes payspin{to{transform:rotate(360deg)}}
   .paybtn{display:block;text-align:center;background:#16a34a;color:#fff!important;border-radius:12px;padding:13px;font-weight:700;text-decoration:none;margin:12px 0 6px;border:0;width:100%;font-size:16px;cursor:pointer}
   .paydemo{background:#fff!important;color:#15803d!important;border:2px solid #16a34a!important;margin-top:8px!important}.paybtn.alt{background:#eef2ff;color:#3730a3!important}.paynote{font-size:13px;color:#64748b;margin:6px 0 0}
-  .payhelp{font-size:13.5px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 12px;margin:10px 0 0;color:#166534}.payinfo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px;line-height:1.55}.payinfo b{color:#0f172a}.paysold{color:#c2410c;font-weight:700}.paycb{margin:12px 0;padding:12px;border:2px dashed #f59e0b;border-radius:14px;background:#fffbeb}.paycb h4{margin:0 0 6px;font-size:15px}.paycb .old{text-decoration:line-through;color:#94a3b8;font-weight:400;margin-left:6px}.paycb ul{margin:4px 0 8px 18px;padding:0;font-size:13.5px}.paycb .paybtn{background:#f59e0b;margin:6px 0 0}.payau{margin:10px 0}.payau iframe{width:100%;height:90px;border:0;border-radius:10px;background:#f1f5f9}.payok{font-size:44px;text-align:center;margin:4px 0}.paylock{font-size:13px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin:10px 0}`;
+  .payhelp{font-size:13.5px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 12px;margin:10px 0 0;color:#166534}.payinfo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px;line-height:1.55}.payinfo b{color:#0f172a}.paysold{color:#c2410c;font-weight:700}.paycb{margin:12px 0;padding:12px;border:2px dashed #f59e0b;border-radius:14px;background:#fffbeb}.paycb h4{margin:0 0 6px;font-size:15px}.paycb .old{text-decoration:line-through;color:#94a3b8;font-weight:400;margin-left:6px}.paycb ul{margin:4px 0 8px 18px;padding:0;font-size:13.5px}.paycb .paybtn{background:#f59e0b;margin:6px 0 0}.payau{margin:10px 0}.payau iframe{width:100%;height:90px;border:0;border-radius:10px;background:#f1f5f9}.payok{font-size:44px;text-align:center;margin:4px 0}.paycbq{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;margin:8px 0 0;padding:10px 12px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e;font-weight:700;font-size:15px;cursor:pointer;text-align:left;font-family:inherit}.paycbq small{font-weight:400;color:#a16207;font-size:12.5px}.paycbq b{color:#15803d}.payremind{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:14px}.payremind .paybtn{margin:8px 0 0}.paybar{position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:560px;margin:0 auto;background:#fff;border:1px solid #fed7aa;border-left:5px solid #f97316;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 40px 12px 14px;font-size:14.5px;line-height:1.45}.paybar .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;cursor:pointer;color:#64748b}.paybar .paybtn{display:inline-block;width:auto;padding:9px 16px;margin:8px 8px 0 0;font-size:15px}.paylock{font-size:13px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin:10px 0}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function modal(html) {
@@ -69,7 +69,7 @@
     const a = document.createElement("a"); a.href = url; a.download = "ma-qr-thanh-toan.png"; document.body.appendChild(a); a.click(); a.remove();
   }
   let timer = null;
-  function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; }
+  function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; scheduleBar(); }
 
   function showPaid(doc, info) {
     const left = Math.max(0, Math.round((info.exp - Date.now()) / 3600000));
@@ -80,10 +80,11 @@
       <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
   }
 
-  function poll(doc, order, prod) {
+  function poll(doc, order, prod, created) {
     clearInterval(timer);
-    const t0 = Date.now(), until = t0 + (order.expiresInSec || 900) * 1000;
+    const t0 = Date.now(), c0 = created || t0, until = c0 + (order.expiresInSec || 900) * 1000;
     const tick = async () => {
+      if (Date.now() - c0 >= REMIND_MS && !$("#payRemind")) { const w = $("#payWait"); if (w && prod) remindIn(w, doc, prod, order); }
       const cd = $("#payCd");
       if (cd) { const s = Math.max(0, Math.round((until - Date.now()) / 1000)); cd.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
       if (Date.now() > until + 60000) { clearInterval(timer); const w = $("#payWait"); if (w) renew(w, doc, prod); return; }
@@ -97,6 +98,7 @@
           try { window.gtag && gtag("event", "mua_tai_lieu", { value: order.amount, currency: "VND", page_location: location.href });
             window.gtag && gtag("event", "purchase", { transaction_id: String(order.orderCode), value: order.amount, currency: "VND", items: [{ item_id: String(doc.id), item_name: doc.title || (prod && (prod.title || prod.name)) || String(doc.id), item_category: String(doc.id).startsWith("cb-") ? "combo" : "le", price: order.amount, quantity: 1 }] }); } catch {}
           showPaid(doc, all[doc.id]); markBought(doc);
+          hideBar();
         } else if (j.status === "CANCELLED" || j.status === "EXPIRED") {
           clearInterval(timer); const w = $("#payWait"); if (w) renew(w, doc, prod);
         }
@@ -106,16 +108,63 @@
   }
 
   function renew(w, doc, prod) {
-    w.innerHTML = 'Mã QR đã hết hạn.';
+    w.innerHTML = 'Mã QR này đã hết hạn, đơn chưa được thanh toán.';
+    const old = $("#payRemind"); if (old) old.remove();
     if (!prod) return;
-    const b = document.createElement("button"); b.className = "paybtn"; b.type = "button"; b.textContent = "🔄 Tạo mã QR mới";
-    b.onclick = () => buy(doc, prod); w.insertAdjacentElement("afterend", b);
+    const pend = store()._pending;
+    const b = document.createElement("button"); b.className = "paybtn"; b.type = "button"; b.textContent = "🔄 Thanh toán lại (tạo mã QR mới)";
+    b.onclick = () => buy(doc, prod, pend && pend.order && pend.order.orderCode); w.insertAdjacentElement("afterend", b);
   }
-  async function buy(doc, prod) {
+  // sau 10 phút chưa trả: nhắc nhẹ ngay trong khung, kèm nút thanh toán lại
+  const REMIND_MS = 10 * 60000;
+  function remindIn(w, doc, prod, order) {
+    w.insertAdjacentHTML("afterend", `<div class="payremind" id="payRemind">⏰ Đơn của bạn chưa được thanh toán. Nếu quét mã bị lỗi hoặc app ngân hàng báo mã không hợp lệ, bấm nút dưới để tạo mã mới cho đúng tài liệu này.<button class="paybtn" type="button">🔄 Thanh toán lại</button></div>`);
+    $("#payRemind button").onclick = () => buy(doc, prod, order.orderCode);
+  }
+
+  // thanh nhắc ở cuối trang khi còn đơn chưa thanh toán (không che nội dung, có nút đóng)
+  function hideBar() { const b = $("#payBar"); if (b) b.remove(); }
+  let barTimer = null;
+  async function pendingBar(force) {
+    const pend = store()._pending;
+    if (!pend || !pend.order || pend.closed || Date.now() - pend.t > 24 * 3600000) return;
+    if ($("#payOv") && $("#payOv").style.display !== "none") return;
+    let st = null;
+    try { st = await (await fetch(API + "/api/order/" + pend.order.orderCode, { cache: "no-store" })).json(); } catch {}
+    const P = await getProducts(), prod = P[pend.docId];
+    const doc = { id: pend.docId, title: pend.title || (prod && (prod.title || prod.name)) || "" };
+    if (st && st.status === "PAID") {
+      const all = store(); all[doc.id] = { link: st.link, exp: st.exp, orderCode: pend.order.orderCode, maxDownloads: st.maxDownloads }; delete all._pending; save(all);
+      showPaid(doc, all[doc.id]); return;
+    }
+    if (!prod || (!force && Date.now() - pend.t < REMIND_MS)) return;
+    const live = st && st.status === "PENDING" && Date.now() < pend.t + (pend.order.expiresInSec || 900) * 1000;
+    hideBar();
+    const bar = document.createElement("div"); bar.id = "payBar"; bar.className = "paybar";
+    bar.innerHTML = `<button class="x" aria-label="Đóng">×</button>⏰ Bạn có đơn <b>chưa thanh toán</b>: ${esc(doc.title || "tài liệu")} – <b>${vnd(pend.order.amount)}</b>.<br>` +
+      (live ? `<button class="paybtn" type="button" data-a="open">Tiếp tục thanh toán</button>` : "") +
+      `<button class="paybtn${live ? " alt" : ""}" type="button" data-a="retry">🔄 Thanh toán lại</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector(".x").onclick = () => { const all = store(); if (all._pending) { all._pending.closed = 1; save(all); } hideBar(); };
+    bar.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      if (b.dataset.a === "open") { hideBar(); showOrder(doc, prod, pend.order, pend.t); }
+      else buy(doc, prod, pend.order.orderCode);
+    });
+  }
+  function scheduleBar() {
+    clearTimeout(barTimer);
+    const pend = store()._pending; if (!pend || !pend.order || pend.closed) return;
+    const wait = pend.t + REMIND_MS - Date.now();
+    barTimer = setTimeout(() => pendingBar(true), Math.max(0, wait));
+  }
+  async function buy(doc, prod, retryOf) {
+    hideBar();
     modal(`<h3>Đang tạo mã thanh toán…</h3><div class="paywait"><i></i>Vui lòng đợi vài giây</div>`);
     let order;
     try {
-      const r = await fetch(API + "/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ docId: doc.id, path: location.pathname.startsWith("/tai-lieu/") ? location.pathname : "/" }) });
+      const body = { docId: doc.id, path: location.pathname.startsWith("/tai-lieu/") ? location.pathname : "/" };
+      if (retryOf) body.retryOf = retryOf;
+      const r = await fetch(API + "/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       order = await r.json();
       if (!r.ok || !order.qrCode) throw new Error(order.message || "Lỗi tạo đơn");
     } catch (e) {
@@ -123,8 +172,14 @@
       modal(`<h3>Chưa tạo được mã thanh toán</h3><p class="sub">${esc(e.message)}. Bạn thử lại sau ít phút, hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a>.</p>`);
       return;
     }
-    const all = store(); all._pending = { docId: doc.id, order, t: Date.now() }; save(all);
+    const all = store(); all._pending = { docId: doc.id, title: doc.title || prod.title || prod.name || "", order, t: Date.now() }; save(all);
+    if (retryOf) { try { window.gtag && gtag("event", "thanh_toan_lai", { value: order.amount, currency: "VND", item_id: String(doc.id) }); } catch {} }
     try { window.gtag && gtag("event", "begin_checkout", { value: order.amount, currency: "VND", items: [{ item_id: String(doc.id), item_name: doc.title || prod.title || prod.name || String(doc.id), price: order.amount, quantity: 1 }] }); } catch {}
+    showOrder(doc, prod, order, Date.now());
+  }
+  // hiện lại khung QR của một đơn (đơn mới tạo hoặc đơn còn hạn đang chờ)
+  function showOrder(doc, prod, order, t0) {
+    prod = prod || {};
     const mob = isMobile();
     const P = products || {}, bc = bestCombo(doc, P);
     let bump = "";
@@ -157,7 +212,7 @@
     const sq = $("#paySaveQr"); if (sq) sq.onclick = saveQr;
     const bb = document.querySelector("[data-bump]");
     if (bb) bb.onclick = () => { const cid = bb.dataset.bump, x = P[cid]; try { window.gtag && gtag("event", "nang_cap_combo", { combo_id: cid, page_location: location.href }); } catch {} buy({ id: cid, title: x.title }, x); };
-    poll(doc, order, prod);
+    poll(doc, order, prod, t0);
   }
 
   function markBought(doc) {
@@ -180,17 +235,29 @@
       const nb = b.cloneNode(false); nb.removeAttribute("data-dl"); nb.dataset.paybuy = "1"; nb.dataset.label = label; nb.innerHTML = label;
       nb.onclick = () => { const v = store()[doc.id]; if (v && v.exp > Date.now()) showPaid(doc, v); else buy(doc, prod); };
       b.replaceWith(nb);
+      const bc = bestCombo(doc, P);
+      if (bc && !nb.parentElement.querySelector(".paycbq")) {
+        const [cid, x] = bc, sum = x.combo.reduce((t, i) => t + Number(P[i].price || 0), 0), save$ = sum - Number(x.price);
+        const cdoc = { id: cid, title: x.title }, q = document.createElement("button");
+        q.type = "button"; q.className = "paycbq";
+        const own = store()[cid];
+        q.innerHTML = own && own.exp > Date.now() ? `⬇ Mở lại link combo đã mua<small>${esc(x.title)}</small>`
+          : `<span>🛒 Mua cả ${x.combo.length} bộ – ${vnd(x.price)}${save$ > 0 ? ` <b>(tiết kiệm ${vnd(save$)})</b>` : ""}</span><small>${esc(x.title)}</small>`;
+        q.onclick = () => { try { window.gtag && gtag("event", "chon_combo_canh_nut_mua", { combo_id: cid, page_location: location.href }); } catch {}
+          const w = store()[cid]; if (w && w.exp > Date.now()) showPaid(cdoc, w); else buy(cdoc, x); };
+        nb.insertAdjacentElement("afterend", q);
+      }
       if (prod.demo) {
         const db = document.createElement("button"); db.className = nb.className + " paydemo"; db.type = "button";
         db.innerHTML = `⬇ Tải bản DEMO miễn phí<small>${esc(prod.demoLabel || "Xem trước một phần bộ tài liệu")}</small>`;
         db.onclick = () => window.open(prod.demo, "_blank", "noopener");
-        nb.insertAdjacentElement("afterend", db);
+        (nb.parentElement.querySelector(".paycbq") || nb).insertAdjacentElement("afterend", db);
       }
       const box = nb.parentElement;
       if (box) {
         box.querySelectorAll("h3").forEach(h => { if (/Tải về miễn phí/.test(h.textContent)) h.textContent = "Mua tài liệu"; });
         box.querySelectorAll(".mini").forEach(m => m.style.display = "none");
-        if (!box.querySelector(".paylock")) nb.insertAdjacentHTML("afterend", `<div class="paylock">Đây là bộ tài liệu tự soạn có thu phí ${vnd(prod.price)}/lượt mua. Phần lớn tài liệu khác trên web vẫn <b>tải miễn phí</b>.</div>`);
+        if (!box.querySelector(".paylock")) (box.querySelector(".paydemo") || box.querySelector(".paycbq") || nb).insertAdjacentHTML("afterend", `<div class="paylock">Đây là bộ tài liệu tự soạn có thu phí ${vnd(prod.price)}/lượt mua. Phần lớn tài liệu khác trên web vẫn <b>tải miễn phí</b>.</div>`);
       }
     });
     extras(doc, prod, P);
@@ -199,7 +266,7 @@
     // quay lại từ trang thanh toán (?don=...) hoặc đơn đang chờ
     const pend = store()._pending, q = new URLSearchParams(location.search).get("don");
     if (pend && (pend.docId === doc.id || ((P[pend.docId] || {}).combo || []).includes(doc.id)) && Date.now() - pend.t < 35 * 60000 && (q || !$("#payOv"))) {
-      if (q && String(pend.order.orderCode) === q) { modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`); poll(pend.docId === doc.id ? doc : { id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId]); }
+      if (q && String(pend.order.orderCode) === q) { modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`); poll(pend.docId === doc.id ? doc : { id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId], pend.t); }
     }
   }
 
@@ -212,7 +279,7 @@
     let html = "";
     if (parts.length) html += `📦 Trọn bộ gồm: ${parts.join(" · ")}`;
     if (prod.sold >= 2) html += `${html ? "<br>" : ""}<span class="paysold">🔥 ${prod.sold} thầy cô đã mua bộ này</span>`;
-    const anchor = nb.parentElement.querySelector(".paylock") || nb;
+    const anchor = nb.parentElement.querySelector(".paylock") || nb.parentElement.querySelector(".paycbq") || nb;
     if (html) anchor.insertAdjacentHTML("afterend", `<div class="payinfo">${html}</div>`);
     const tail = nb.parentElement.querySelector(".payinfo") || anchor;
     if (Array.isArray(prod.au) && prod.au.length) tail.insertAdjacentHTML("afterend", `<div class="payau"><b>🎧 ${esc(prod.auLabel || "Nghe thử file nghe Đề 01")}</b>${prod.au.slice(0, 3).map(id => `<iframe loading="lazy" src="https://drive.google.com/file/d/${esc(id)}/preview" title="Nghe thử"></iframe>`).join("")}</div>`);
@@ -256,6 +323,7 @@
   (async () => { const pend = store()._pending, q = new URLSearchParams(location.search).get("don");
     if (pend && q && String(pend.order.orderCode) === q && String(pend.docId).startsWith("cb-") && !location.pathname.startsWith("/tai-lieu/")) {
       const P = await getProducts(); modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`);
-      poll({ id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId]); } })();
+      poll({ id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId], pend.t); return; }
+    if (!q) { pendingBar(false); scheduleBar(); } })();
   apply(currentDoc());
 })();
