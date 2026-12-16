@@ -72,11 +72,10 @@
   function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; scheduleBar(); }
 
   function showPaid(doc, info) {
-    const left = Math.max(0, Math.round((info.exp - Date.now()) / 3600000));
     modal(`<div class="payok">✅</div><h3 style="text-align:center">Thanh toán thành công!</h3>
       <p class="sub" style="text-align:center">Cảm ơn bạn đã ủng hộ Kho Tiếng Anh Free.</p>
       <a class="paybtn" href="${esc(API + info.link)}" rel="nofollow" target="_blank">⬇ Mở link tải tài liệu</a>
-      <p class="paynote">Link dùng được khoảng <b>${left} giờ${left >= 48 ? " (" + Math.round(left / 24) + " ngày)" : ""}</b>, tối đa <b>${info.maxDownloads || 5} lần tải</b>. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
+      <p class="paynote">💾 Bạn hãy <b>tải tài liệu về máy</b> để dùng lâu dài. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
       <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
   }
 
@@ -220,7 +219,7 @@
     const v = store()[doc.id];
     const ok = v && v.exp > Date.now();
     document.querySelectorAll("#view [data-paybuy]").forEach(b => {
-      b.innerHTML = ok ? `⬇ Mở lại link tài liệu đã mua<small>Còn hiệu lực đến ${new Date(v.exp).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</small>`
+      b.innerHTML = ok ? `⬇ Mở lại link tài liệu đã mua<small>Nhớ tải về máy để dùng lâu dài</small>`
                        : b.dataset.label;
     });
   }
