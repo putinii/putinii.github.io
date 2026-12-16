@@ -35,10 +35,10 @@ async function load() {
   rows = [...ids].map(id => {
     const x = Object.assign({}, paid[id] || {}, prods[id] || {}), s = st[id] || {};
     const sold = x.sold || ((s.seed || 0) + (s.paid || 0));
-    return { id, t: x.title || T[id] || x.name || id, slug: S[id], price: x.price || 0, c: s.created || 0, p: s.paid || 0, sold, rev: sold * (x.price || 0), v: null };
+    return { id, t: x.title || T[id] || x.name || id, slug: S[id], price: x.price || 0, c: s.created || 0, r: s.retried || 0, p: s.paid || 0, sold, rev: sold * (x.price || 0), v: null };
   });
   const tot = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
-  $("#cards").innerHTML = `<div class="card"><b>${rows.length}</b><span>bộ có thu phí</span></div><div class="card"><b>${tot("sold")}</b><span>đơn đã bán</span></div><div class="card"><b>${vnd(tot("rev"))}</b><span>doanh thu ước tính</span></div><div class="card"><b>${tot("c")}</b><span>lần bấm Mua (từ khi bật)</span></div><div class="card"><b>${pct(tot("p"), tot("c")) ?? "–"}%</b><span>bấm Mua → trả tiền</span></div>` + (ok ? "" : `<div class="card"><b>⚠️</b><span>Chưa đọc được máy chủ thanh toán</span></div>`);
+  $("#cards").innerHTML = `<div class="card"><b>${rows.length}</b><span>bộ có thu phí</span></div><div class="card"><b>${tot("sold")}</b><span>đơn đã bán</span></div><div class="card"><b>${vnd(tot("rev"))}</b><span>doanh thu ước tính</span></div><div class="card"><b>${tot("c")}</b><span>lần bấm Mua (từ khi bật)</span></div><div class="card"><b>${pct(tot("p"), tot("c")) ?? "–"}%</b><span>bấm Mua → trả tiền</span></div><div class="card"><b>${tot("r")}</b><span>lần bấm Thanh toán lại (không tính là lượt mua mới)</span></div><div class="card"><b>${pct(rows.filter(r => String(r.id).startsWith("cb-")).reduce((a, r) => a + r.p, 0), tot("p")) ?? "–"}%</b><span>đơn trả là combo</span></div>` + (ok ? "" : `<div class="card"><b>⚠️</b><span>Chưa đọc được máy chủ thanh toán</span></div>`);
   render();
 }
 function render() {
