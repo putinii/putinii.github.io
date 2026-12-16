@@ -21,7 +21,7 @@
    ========================================================================== */
 const CONFIG = {
   payApi: "https://kta-pay.lamhanhv854.workers.dev",
-  // Form "Nhận Đề 1 miễn phí" (lead.js). Để trống thì form không hiện. Điền URL Worker kta-lead sau khi triển khai.
+  // Form "Nhận đề miễn phí" (lead.js). Để trống thì form không hiện. Điền URL Worker kta-lead sau khi triển khai.
   leadApi: "https://kta-lead.lamhanhv854.workers.dev",
   siteName: "Kho Tiếng Anh Free",
   heroTitle: "Tài liệu Tiếng Anh lớp 1–12, thi vào 10, thi THPT — tải miễn phí",
@@ -972,7 +972,7 @@ const LEGAL = {
     <h2>5. Ủng hộ và liên hệ</h2>
     <p>Khi bạn ủng hộ qua mã QR chuyển khoản, giao dịch diễn ra trực tiếp trong ứng dụng ngân hàng của bạn; trang không thu thập thông tin thẻ hay tài khoản. Thông tin bạn tự gửi khi nhắn Zalo chỉ dùng để trả lời yêu cầu của bạn và không chia sẻ cho bên khác.</p>
     <h2>5a. Form nhận đề mẫu qua email</h2>
-    <p>Khi bạn điền form “Nhận Đề 1 miễn phí kèm file nghe” và <b>tự tick ô đồng ý</b> (ô này để trống sẵn), chúng tôi lưu: địa chỉ email, lớp bạn chọn, thời điểm đồng ý, nội dung câu đồng ý, trang bạn đăng ký và mã băm (không đọc ngược được) của địa chỉ IP để chống gửi rác.</p>
+    <p>Khi bạn điền form “Nhận đề miễn phí kèm file nghe” và <b>tự tick ô đồng ý</b> (ô này để trống sẵn), chúng tôi lưu: địa chỉ email, lớp bạn chọn, thời điểm đồng ý, nội dung câu đồng ý, trang bạn đăng ký và mã băm (không đọc ngược được) của địa chỉ IP để chống gửi rác.</p>
     <ul><li><b>Mục đích:</b> gửi đề mẫu bạn yêu cầu và thông tin về tài liệu, sản phẩm của Học liệu Xanh qua email. Không dùng cho mục đích khác.</li>
     <li><b>Nơi lưu và bên xử lý:</b> dữ liệu lưu trên Cloudflare (D1). Email được gửi qua dịch vụ Brevo, bên này chỉ xử lý dữ liệu để gửi thư theo yêu cầu của chúng tôi.</li>
     <li><b>Không bán, không chia sẻ</b> dữ liệu của bạn cho bên nào khác.</li>
@@ -1607,7 +1607,7 @@ route();
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
 })();
 if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=5"; document.body.appendChild(s); }
-if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=1"; document.body.appendChild(s); }
+if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=2"; document.body.appendChild(s); }
 
 ;/* ===== Ảnh đại diện lớn trên trang tài liệu (thay biểu tượng cạnh tiêu đề) ===== */
 (function () {
