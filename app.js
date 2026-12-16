@@ -724,6 +724,12 @@ function viewSearch() {
 }
 
 /* ---------- Chi tiết tài liệu ---------- */
+/* Bộ Kết nối tri thức môn khác Tiếng Anh (Toán, Ngữ văn, KHTN): tên môn hiển thị */
+function subjOf(d) {
+  const T = (d && d.title) || "";
+  if (!d || d.series !== "Kết nối tri thức") return null;
+  return /Toán/.test(T) ? ["Toán", "TOÁN"] : /Ngữ văn/i.test(T) ? ["Ngữ văn", "NGỮ VĂN"] : /Khoa học tự nhiên/i.test(T) ? ["Khoa học tự nhiên", "KHTN"] : null;
+}
 function seoTitle(d) {
   const L = s => [...s].length, c = (catInfo(d.cat) || {}).short || "", a = d.title + " – Tải miễn phí | " + c, b = d.title + " – Miễn phí";
   return L(a) <= 70 ? a : L(b) <= 70 ? b : d.title;
@@ -1137,7 +1143,7 @@ route();
     for (const r of R) if (r[0].test(T)) { head = r[1]; ic = r[2]; if (r[3]) pal = r[3]; break; }
     const nd = /(\d{1,3})\s*(đề|bộ đề|bài|unit|chuyên đề)/i.exec(T);
     if (nd && +nd[1] > 1 && /^ĐỀ /.test(head)) head = nd[1] + " " + head;
-    const ci = catInfo(d.cat) || {}, subj = g ? "TIẾNG ANH " + g : (/^(ielts|toeic|toefl|vstep|cambridge|sat|tsa|dgnl)/i.test(d.cat) && ci.short ? String(ci.short).toUpperCase().slice(0, 16) : "TIẾNG ANH");
+    const sj = subjOf(d), ci = catInfo(d.cat) || {}, subj = sj ? sj[1] + (g ? " " + g : "") : g ? "TIẾNG ANH " + g : (/^(ielts|toeic|toefl|vstep|cambridge|sat|tsa|dgnl)/i.test(d.cat) && ci.short ? String(ci.short).toUpperCase().slice(0, 16) : "TIẾNG ANH");
     const pv = PROV.find(x => T.includes(x));
     const yr = (/20(2[6-9])(\s*[-–]\s*20\d\d)?/.exec(T) || [])[0];
     const badge = pv ? (pv === "TP HCM" ? "TP.HCM" : pv) + (yr ? " " + yr.replace(/\s/g, "") : "") : d.series ? d.series + (yr ? " " + yr : "") : (yr ? "Mới " + yr : (d.isNew ? "Mới 2026–2027" : ""));
@@ -1287,7 +1293,7 @@ route();
     const c = catInfo(d.cat) || {}, url = SITE + "/tai-lieu/" + ((window.__SLUG || {})[d.id] || "");
     ld({ "@context": "https://schema.org", "@graph": [crumb([["Trang chủ", SITE + "/"], [c.name, SITE + "/" + d.cat], [d.title, url]]),
       { "@type": "LearningResource", name: d.title, url, description: shortOf(d), inLanguage: "vi", isAccessibleForFree: true, educationalLevel: c.name,
-        learningResourceType: (TYPES[d.type] || {}).name, about: "Tiếng Anh", datePublished: d.date || undefined,
+        learningResourceType: (TYPES[d.type] || {}).name, about: (subjOf(d) || ["Tiếng Anh"])[0], datePublished: d.date || undefined,
         provider: { "@type": "Organization", name: CONFIG.siteName, url: SITE + "/" } }] });
   };
   const _vc = viewCat;
@@ -1626,5 +1632,7 @@ if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead
     "@media (max-width:720px){.phead.withpc{flex-direction:column;align-items:stretch;gap:14px}.phead .pcbox{flex:none;width:100%}.phead .pc.big .pc-l{padding:10px 2px 10px 12px;gap:3px}.phead .pc.big .pc-logo{font-size:8.5px}.phead .pc.big .pc-h{font-size:13.5px}.phead .pc.big .pc-s{font-size:25px}.phead .pc.big .pc-b{font-size:10.5px;padding:2px 9px}.phead .pc.big .pc-t li{font-size:10.5px}.phead .pc.big .pc-t li::before{width:12px;height:12px;font-size:9px}.phead .pc.big .pc-r{padding:12px 10px 8px 0}}";
   document.head.appendChild(st);
   const _v = viewDoc; viewDoc = function (d) { _v(d); try { addBig(d); } catch (e) {} };
+  const _vs = viewDoc; viewDoc = function (d) { _vs(d); const sj = subjOf(d); if (!sj) return;
+    document.querySelectorAll("#view .phead p, #view .files li span").forEach(el => { if (/Tiếng Anh lớp/.test(el.textContent)) el.textContent = el.textContent.replace(/Tiếng Anh lớp/g, sj[0] + " lớp"); }); };
   if (/^\/tai-lieu\//.test(location.pathname)) { const id = window.__DOC; const d = id && DOCS.find(x => x.id === id); if (d) setTimeout(() => addBig(d), 0); }
 })();
