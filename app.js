@@ -1606,7 +1606,7 @@ route();
   window.removeEventListener("hashchange", _r); window.addEventListener("hashchange", route);
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
 })();
-if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=4"; document.body.appendChild(s); }
+if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=5"; document.body.appendChild(s); }
 if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=1"; document.body.appendChild(s); }
 
 ;/* ===== Ảnh đại diện lớn trên trang tài liệu (thay biểu tượng cạnh tiêu đề) ===== */
