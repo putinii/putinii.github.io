@@ -1,4 +1,4 @@
-/* Kho Tiếng Anh Free – form "Nhận Đề 1 miễn phí kèm file nghe".
+/* Kho Tiếng Anh Free – form "Nhận đề miễn phí kèm file nghe".
    Chỉ chạy khi CONFIG.leadApi có giá trị. Chỉ gửi email lên máy chủ khi người dùng TỰ tick ô đồng ý
    (ô để trống mặc định). Máy chủ (Worker kta-lead) lưu email, thời điểm đồng ý và trang nguồn. */
 (function () {
@@ -23,7 +23,7 @@
 
   const box = document.createElement("section");
   box.className = "lead wrap"; box.id = "leadBox"; box.hidden = true;
-  box.innerHTML = `<div class="lbox"><div><h3>🎁 Nhận Đề 1 miễn phí kèm file nghe</h3>
+  box.innerHTML = `<div class="lbox"><div><h3>🎁 Nhận đề miễn phí kèm file nghe</h3>
     <p class="ld">Đề kiểm tra giữa kì 2 Tiếng Anh 6–9 (Global Success) có file nghe mp3 và đáp án. Điền email, chúng tôi gửi đề vào hộp thư của bạn ngay.</p></div>
     <form novalidate>
       <div class="lrow"><input type="email" name="email" required autocomplete="email" placeholder="Email của bạn" aria-label="Email">
@@ -79,7 +79,7 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || "Không gửi được, bạn thử lại sau ít phút.");
       try { localStorage.setItem(DONE, "1"); } catch {}
-      say("✅ Đã gửi! Mở hộp thư " + email + " (kiểm tra cả mục Quảng cáo/Spam) để tải Đề 1.", "ok");
+      say("✅ Đã gửi! Mở hộp thư " + email + " (kiểm tra cả mục Quảng cáo/Spam) để tải đề.", "ok");
       f.email.value = ""; cb.checked = false;
       if (typeof gtag === "function") gtag("event", "generate_lead", { method: "email_de1", grade: f.grade.value });
     } catch (err) {
