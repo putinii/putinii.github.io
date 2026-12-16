@@ -21,6 +21,8 @@
    ========================================================================== */
 const CONFIG = {
   payApi: "https://kta-pay.lamhanhv854.workers.dev",
+  // Form "Nhận Đề 1 miễn phí" (lead.js). Để trống thì form không hiện. Điền URL Worker kta-lead sau khi triển khai.
+  leadApi: "https://kta-lead.lamhanhv854.workers.dev",
   siteName: "Kho Tiếng Anh Free",
   heroTitle: "Tài liệu Tiếng Anh lớp 1–12, thi vào 10, thi THPT — tải miễn phí",
   heroDesc: "Đề thi, bài tập, file nghe, bài giảng và giáo án Tiếng Anh được sắp xếp theo lớp và theo kỳ thi. Tải thẳng từ Google Drive, không cần đăng ký.",
@@ -955,9 +957,9 @@ const LEGAL = {
     <li><b>Hỗ trợ chuyên môn:</b> đề thi, bài thi GVG, bài giảng PowerPoint, SKKN… – xem <a href="/ho-tro-giao-vien">trang Hỗ trợ giáo viên</a>.</li>
     <li><b>Góp ý, hợp tác:</b> mọi ý kiến đóng góp để trang tốt hơn đều được trân trọng.</li></ul>` },
   "chinh-sach-bao-mat": { title: "Chính sách bảo mật", html: `
-    <p class="lg-lead">Chính sách này cho biết Kho Tiếng Anh Free (tailieu.hoclieuxanh.com) thu thập, sử dụng và bảo vệ thông tin của người truy cập như thế nào. Cập nhật lần cuối: 10/12/2026.</p>
+    <p class="lg-lead">Chính sách này cho biết Kho Tiếng Anh Free (tailieu.hoclieuxanh.com) thu thập, sử dụng và bảo vệ thông tin của người truy cập như thế nào. Cập nhật lần cuối: 16/12/2026.</p>
     <h2>1. Thông tin chúng tôi thu thập</h2>
-    <p>Trang <b>không yêu cầu đăng ký tài khoản</b> và không thu thập họ tên, số điện thoại hay email của bạn khi bạn xem hoặc tải tài liệu. Khi bạn truy cập, một số thông tin kỹ thuật có thể được ghi nhận tự động: loại trình duyệt, thiết bị, trang đã xem, thời gian truy cập và địa chỉ IP (ở dạng thống kê).</p>
+    <p>Trang <b>không yêu cầu đăng ký tài khoản</b> và không thu thập họ tên, số điện thoại hay email của bạn khi bạn xem hoặc tải tài liệu. Email chỉ được thu khi bạn tự điền vào form nhận đề mẫu và tick ô đồng ý (xem mục 5a). Khi bạn truy cập, một số thông tin kỹ thuật có thể được ghi nhận tự động: loại trình duyệt, thiết bị, trang đã xem, thời gian truy cập và địa chỉ IP (ở dạng thống kê).</p>
     <h2>2. Cookie và công nghệ tương tự</h2>
     <ul><li><b>Google Analytics:</b> dùng cookie để thống kê lượt truy cập, giúp chúng tôi biết tài liệu nào hữu ích và cải thiện trang.</li>
     <li><b>Lưu trữ trên trình duyệt:</b> trang lưu một số dữ liệu nhỏ (ví dụ đánh dấu tài liệu đã xem, số lượt xem gần nhất) ngay trên trình duyệt của bạn; dữ liệu này không gửi danh tính của bạn cho chúng tôi.</li>
@@ -969,6 +971,14 @@ const LEGAL = {
     <p>Tài liệu được lưu trên Google Drive; trang còn có liên kết tới Zalo, Facebook, YouTube, TikTok. Khi bạn bấm vào các liên kết này, chính sách bảo mật của các dịch vụ đó sẽ được áp dụng.</p>
     <h2>5. Ủng hộ và liên hệ</h2>
     <p>Khi bạn ủng hộ qua mã QR chuyển khoản, giao dịch diễn ra trực tiếp trong ứng dụng ngân hàng của bạn; trang không thu thập thông tin thẻ hay tài khoản. Thông tin bạn tự gửi khi nhắn Zalo chỉ dùng để trả lời yêu cầu của bạn và không chia sẻ cho bên khác.</p>
+    <h2>5a. Form nhận đề mẫu qua email</h2>
+    <p>Khi bạn điền form “Nhận Đề 1 miễn phí kèm file nghe” và <b>tự tick ô đồng ý</b> (ô này để trống sẵn), chúng tôi lưu: địa chỉ email, lớp bạn chọn, thời điểm đồng ý, nội dung câu đồng ý, trang bạn đăng ký và mã băm (không đọc ngược được) của địa chỉ IP để chống gửi rác.</p>
+    <ul><li><b>Mục đích:</b> gửi đề mẫu bạn yêu cầu và thông tin về tài liệu, sản phẩm của Học liệu Xanh qua email. Không dùng cho mục đích khác.</li>
+    <li><b>Nơi lưu và bên xử lý:</b> dữ liệu lưu trên Cloudflare (D1). Email được gửi qua dịch vụ Brevo, bên này chỉ xử lý dữ liệu để gửi thư theo yêu cầu của chúng tôi.</li>
+    <li><b>Không bán, không chia sẻ</b> dữ liệu của bạn cho bên nào khác.</li>
+    <li><b>Hủy nhận:</b> mọi email đều có link “Hủy nhận email”. Sau khi hủy, bạn được loại khỏi danh sách gửi ngay lập tức và tự động.</li>
+    <li><b>Thời gian lưu:</b> đến khi bạn hủy nhận hoặc yêu cầu xóa. Sau khi hủy, chúng tôi chỉ giữ email và thời điểm hủy để không gửi nhầm lại.</li>
+    <li><b>Xóa dữ liệu:</b> bạn có thể <a href="/lien-he">liên hệ</a> để yêu cầu xem, sửa hoặc xóa hẳn dữ liệu của mình.</li></ul>
     <h2>6. Trẻ em</h2>
     <p>Trang phục vụ cả học sinh. Chúng tôi không cố ý thu thập thông tin cá nhân của trẻ em; phụ huynh nên hướng dẫn con khi sử dụng Internet.</p>
     <h2>7. Quyền của bạn</h2>
@@ -1597,6 +1607,7 @@ route();
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
 })();
 if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=5"; document.body.appendChild(s); }
+if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=1"; document.body.appendChild(s); }
 
 ;/* ===== Ảnh đại diện lớn trên trang tài liệu (thay biểu tượng cạnh tiêu đề) ===== */
 (function () {
