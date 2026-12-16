@@ -22,7 +22,7 @@
 const CONFIG = {
   payApi: "https://kta-pay.lamhanhv854.workers.dev",
   // Form "Nhận Đề 1 miễn phí" (lead.js). Để trống thì form không hiện. Điền URL Worker kta-lead sau khi triển khai.
-  leadApi: "",
+  leadApi: "https://kta-lead.lamhanhv854.workers.dev",
   siteName: "Kho Tiếng Anh Free",
   heroTitle: "Tài liệu Tiếng Anh lớp 1–12, thi vào 10, thi THPT — tải miễn phí",
   heroDesc: "Đề thi, bài tập, file nghe, bài giảng và giáo án Tiếng Anh được sắp xếp theo lớp và theo kỳ thi. Tải thẳng từ Google Drive, không cần đăng ký.",
