@@ -646,6 +646,7 @@ async function fillCombos(key) {
   if (!L.length) return;
   const name = (catInfo(key) || {}).short || "";
   box.innerHTML = `<section class="cbsec"><div class="cbsh"><h2>💰 Combo tiết kiệm ${esc(name)}</h2><span>${L.length} combo · giảm đến ${Math.max(...L.map(x => x[1].off))}% · quét QR 1 lần</span><a href="/combo">Tất cả combo →</a></div>
+    <div class="payguide cbguide"><b class="t">📌 Hướng dẫn mua combo</b><ol><li>Bấm nút <b>“🛒 Mua combo”</b> ở combo bạn chọn để tạo mã QR thanh toán.</li><li>Mở app ngân hàng bất kỳ, quét mã QR. Số tiền và nội dung đã điền sẵn.</li><li>Chuyển khoản xong, link tải tất cả các bộ trong combo hiện ngay trên trang sau vài giây.</li></ol><p>✅ Tài liệu đã có sẵn đầy đủ. Mua xong là tải về dùng được ngay.</p></div>
     <div class="cbgrid">${L.map(([k, c], i) => cbCard(k, c).replace('class="cbc"', i >= 3 ? 'class="cbc cbx"' : 'class="cbc"')).join("")}</div>
     ${L.length > 3 ? `<div style="text-align:center;margin:12px 0 0"><button class="chip on" id="cbmore">Xem thêm ${L.length - 3} combo ↓</button></div>` : ""}</section>`;
   box.querySelector("#cbmore")?.addEventListener("click", e => { box.querySelectorAll(".cbx").forEach(x => x.classList.remove("cbx")); e.target.remove(); });
