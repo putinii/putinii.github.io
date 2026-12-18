@@ -628,7 +628,7 @@ function cbCard(cid, c) {
   const items = c.items.map((id, i) => { const sl = (window.__SLUG || {})[id]; const dm = (c.d || [])[i]; return `<li><a href="${sl ? "/tai-lieu/" + sl : "/#tl-" + id}">${esc(c.l[i])}</a>${dm ? ` <a class="cbdemo" href="${esc(dm)}" target="_blank" rel="noopener nofollow">👁 Xem demo</a>` : ""}</li>`; }).join("");
   return `<div class="cbc" id="${cid}"><div class="cbh"><span class="cboff">-${c.off}%</span><h3>${esc(c.t)}</h3></div>
     <div class="cbp"><b>${cbMoney(c.price)}</b>${sum ? `<s>${cbMoney(sum)}</s><span>Tiết kiệm ${cbMoney(sum - c.price)}</span>` : ""}</div>
-    <ul>${items}</ul><button class="cbbuy" type="button" data-combo="${cid}">🛒 Mua combo – ${cbMoney(c.price)}</button><p class="cbn">Quét QR 1 lần, nhận link tải cả ${c.items.length} bộ.</p></div>`;
+    <ul>${items}</ul><button class="cbbuy" type="button" data-combo="${cid}">🛒 Mua combo – ${cbMoney(c.price)}</button><p class="cbn">Bấm nút trên để tạo mã QR, quét 1 lần là nhận link tải cả ${c.items.length} bộ. Tài liệu đã có sẵn, mua xong tải về dùng được ngay.</p></div>`;
 }
 function cbBind(root) {
   (root || document).querySelectorAll("[data-combo]").forEach(b => {
