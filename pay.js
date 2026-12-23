@@ -33,7 +33,10 @@
   }
   const BLOCKED = `Mạng của bạn đang chặn hoặc không kết nối được tới cổng thanh toán. Bạn thử đổi sang mạng khác (Wi-Fi ↔ 4G), tắt trình chặn quảng cáo rồi tải lại trang, hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> để được gửi tài liệu.`;
 
-  const css = `.payov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+  const css = `.paydv iframe{width:100%;height:min(78vh,720px);border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;display:block}.paydv iframe.au{height:120px}
+  .paydv .dvt{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.paydv .dvt button{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer;text-align:left;max-width:100%}
+  .paydv .dvt button.on{background:#16a34a;border-color:#16a34a;color:#fff}.paydv small{display:block;margin-top:8px;color:#64748b}
+  .payov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
   .paybox{background:#fff;border-radius:18px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;font-size:15px;line-height:1.5}
   .paybox h3{margin:0 0 4px;font-size:19px}.paybox .sub{color:#64748b;margin:0 0 14px;font-size:14px}
   .paybox .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:#64748b}
@@ -265,6 +268,7 @@
       }
     });
     extras(doc, prod, P);
+    demoView(doc, prod);
     document.querySelectorAll('#view a[href*="drive.google.com"]').forEach(a => { a.removeAttribute("href"); a.removeAttribute("target"); a.style.pointerEvents = "none"; });
     markBought(doc);
     // quay lại từ trang thanh toán (?don=...) hoặc đơn đang chờ
@@ -272,6 +276,34 @@
     if (pend && (pend.docId === doc.id || ((P[pend.docId] || {}).combo || []).includes(doc.id)) && Date.now() - pend.t < 35 * 60000 && (q || !$("#payOv"))) {
       if (q && String(pend.order.orderCode) === q) { modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`); poll(pend.docId === doc.id ? doc : { id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId], pend.t); }
     }
+  }
+
+  // Khung xem demo ngay trên trang: /demos.json = {mã sản phẩm: [[[id file, tên]…], [[id mp3, tên]…]]}.
+  // Bộ chưa có trong demos.json thì hiện danh sách tệp của thư mục DEMO.
+  let demosP;
+  async function demoView(doc, prod) {
+    if (!prod.demo) return;
+    demosP = demosP || fetch("/demos.json?v=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const it = (await demosP)[doc.id], intro = document.querySelector("#view .panel.intro");
+    if (!intro || !document.querySelector("#view [data-paybuy]") || document.querySelector("#view .paydv")) return;
+    const file = id => "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview";
+    let tabs = [];
+    if (it) tabs = it[0].map(([id, n]) => ["📄 " + n, file(id)]).concat(it[1].map(([id, n]) => ["🎧 " + n, file(id), 1]));
+    else {
+      const m = /\/(folders|d)\/([\w-]+)/.exec(prod.demo); if (!m) return;
+      tabs = [["📄 Bản xem thử", m[1] === "d" ? file(m[2]) : "https://drive.google.com/embeddedfolderview?id=" + m[2] + "#list"]];
+    }
+    if (!tabs.length) return;
+    const box = document.createElement("div"); box.className = "panel paydv";
+    box.innerHTML = `<h3>👁 Xem thử tài liệu (DEMO)</h3><div class="dvt">${tabs.map((t, i) => `<button type="button" data-i="${i}">${esc(t[0])}</button>`).join("")}</div>
+      <iframe loading="lazy" allowfullscreen title="Xem thử tài liệu"></iframe>
+      <small>Đây là bản xem thử một phần. Khung chưa hiện? <a href="${esc(prod.demo)}" target="_blank" rel="noopener nofollow">Mở demo trên Google Drive ↗</a></small>`;
+    const fr = box.querySelector("iframe");
+    const pick = i => { fr.src = tabs[i][1]; fr.classList.toggle("au", !!tabs[i][2]); box.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", i === j)); };
+    box.querySelectorAll("button").forEach((b, i) => { b.onclick = () => pick(i); });
+    if (tabs.length < 2) box.querySelector(".dvt").style.display = "none";
+    pick(0);
+    intro.insertAdjacentElement("beforebegin", box);
   }
 
   function extras(doc, prod, P) {
