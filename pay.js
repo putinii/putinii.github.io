@@ -42,7 +42,7 @@
   .paybox .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:#64748b}
   .payqr{display:flex;justify-content:center;padding:10px;border:1px solid #e2e8f0;border-radius:14px;margin:6px 0 12px}
   .payrows div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e2e8f0}.payrows span{color:#64748b}
-  .payrows b{text-align:right}.paywait{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 4px;color:#0f766e;font-weight:600}
+  .payrows b{text-align:right}.paycp{border:1px solid #86efac;background:#f0fdf4;color:#166534;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;cursor:pointer;margin-left:6px;font-family:inherit}.paywait{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 4px;color:#0f766e;font-weight:600}
   .paywait i{width:14px;height:14px;border:2px solid #99f6e4;border-top-color:#0f766e;border-radius:50%;animation:payspin 1s linear infinite}
   @keyframes payspin{to{transform:rotate(360deg)}}
   .paybtn{display:block;text-align:center;background:#16a34a;color:#fff!important;border-radius:12px;padding:13px;font-weight:700;text-decoration:none;margin:12px 0 6px;border:0;width:100%;font-size:16px;cursor:pointer}
@@ -65,14 +65,51 @@
     list.sort((a, b) => a[1].combo.length - b[1].combo.length || a[1].price - b[1].price);
     return list[0] || null;
   }
-  function saveQr() {
-    const box = $("#payQr"); if (!box) return;
-    const c = box.querySelector("canvas"), im = box.querySelector("img");
-    const url = c ? c.toDataURL("image/png") : im && im.src; if (!url) return;
-    const a = document.createElement("a"); a.href = url; a.download = "ma-qr-thanh-toan.png"; document.body.appendChild(a); a.click(); a.remove();
+  // Tên ngân hàng nhận tiền theo mã BIN, để khách chuyển khoản tay được khi không quét được mã
+  const BANKS = { "970422": "MB Bank (Quân đội)", "970418": "BIDV", "970416": "ACB", "970448": "OCB", "970436": "Vietcombank", "970415": "VietinBank", "970432": "VPBank", "970423": "TPBank", "970407": "Techcombank", "970405": "Agribank" };
+  // Vẽ mã QR lớn, có viền trắng (thiếu viền thì ảnh lưu về máy nền tối sẽ không quét được), kèm số tiền và nội dung
+  function qrPng(order) {
+    if (!window.QRCode) return "";
+    try {
+      const tmp = document.createElement("div");
+      new QRCode(tmp, { text: order.qrCode, width: 800, height: 800, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
+      const src = tmp.querySelector("canvas"); if (!src) return "";
+      const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 1000; c.height = 1070;
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 100, 100, 800, 800);
+      g.fillStyle = "#152033"; g.textAlign = "center"; g.font = "bold 58px Arial, sans-serif";
+      g.fillText(vnd(order.amount) + " · " + order.description, 500, 1000, 940);
+      return c.toDataURL("image/png");
+    } catch { return ""; }
+  }
+  // Lưu ảnh QR: iPhone dùng bảng chia sẻ (Lưu hình ảnh); trình duyệt trong Zalo/Facebook/TikTok chặn tải về nên hướng dẫn nhấn giữ ảnh
+  async function saveQr() {
+    const im = document.querySelector("#payQr img"), tip = $("#payQrTip"); if (!im) return;
+    const say = t => { if (tip) tip.innerHTML = t; };
+    const hold = "👆 <b>Nhấn giữ vào ảnh mã QR</b> ở trên rồi chọn <b>Lưu ảnh</b>, hoặc chụp màn hình. Sau đó mở app ngân hàng, chọn quét mã từ ảnh.";
+    const done = "✅ Lưu ảnh xong, bạn mở app ngân hàng, chọn quét QR rồi chọn ảnh vừa lưu.";
+    const ua = navigator.userAgent, inApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(ua);
+    if (!im.src.startsWith("data:") || inApp) { say(hold); return; }
+    if (/iPhone|iPad|iPod/.test(ua)) {
+      try {
+        const bin = atob(im.src.split(",")[1]), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        const f = new File([u8], "ma-qr-thanh-toan.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); say(done); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      say(hold); return;
+    }
+    const a = document.createElement("a"); a.href = im.src; a.download = "ma-qr-thanh-toan.png"; document.body.appendChild(a); a.click(); a.remove();
+    say(done);
+  }
+  async function copyText(b) {
+    const old = b.textContent; let ok = false;
+    try { await navigator.clipboard.writeText(b.dataset.cp); ok = true; } catch {
+      const t = document.createElement("textarea"); t.value = b.dataset.cp; t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand("copy"); } catch {} t.remove();
+    }
+    b.textContent = ok ? "Đã chép ✓" : "Chép tay nhé"; setTimeout(() => { b.textContent = old; }, 1800);
   }
   let timer = null;
-  function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; scheduleBar(); }
+  function closeModal() { const ov = $("#payOv"); if (ov) ov.style.display = "none"; clearInterval(timer); timer = null; pendingBar(true); }
 
   function showPaid(doc, info) {
     modal(`<div class="payok">✅</div><h3 style="text-align:center">Thanh toán thành công!</h3>
@@ -139,8 +176,10 @@
       const all = store(); all[doc.id] = { link: st.link, exp: st.exp, orderCode: pend.order.orderCode, maxDownloads: st.maxDownloads }; delete all._pending; save(all);
       showPaid(doc, all[doc.id]); return;
     }
-    if (!prod || (!force && Date.now() - pend.t < REMIND_MS)) return;
+    if (!prod) return;
     const live = st && st.status === "PENDING" && Date.now() < pend.t + (pend.order.expiresInSec || 900) * 1000;
+    if (!live && !force && Date.now() - pend.t < REMIND_MS) return;
+    if (($("#payOv") && $("#payOv").style.display !== "none") || (store()._pending || {}).t !== pend.t) return; // khách đã mở lại khung QR trong lúc chờ
     hideBar();
     const bar = document.createElement("div"); bar.id = "payBar"; bar.className = "paybar";
     bar.innerHTML = `<button class="x" aria-label="Đóng">×</button>⏰ Bạn có đơn <b>chưa thanh toán</b>: ${esc(doc.title || "tài liệu")} – <b>${vnd(pend.order.amount)}</b>.<br>` +
@@ -162,6 +201,15 @@
   async function buy(doc, prod, retryOf) {
     hideBar();
     modal(`<h3>Đang tạo mã thanh toán…</h3><div class="paywait"><i></i>Vui lòng đợi vài giây</div>`);
+    // còn mã cũ chưa trả của đúng tài liệu này (còn ít nhất 5 phút) thì mở lại, không tạo đơn trùng
+    const pv = store()._pending;
+    if (!retryOf && pv && pv.order && pv.docId === doc.id && Number(pv.order.amount) === Number(prod.price) && Date.now() < pv.t + ((pv.order.expiresInSec || 900) - 300) * 1000) {
+      let s0 = null; try { s0 = await (await fetch(API + "/api/order/" + pv.order.orderCode, { cache: "no-store" })).json(); } catch {}
+      if (s0 && (s0.status === "PENDING" || s0.status === "PAID")) {
+        if (pv.closed) { const a = store(); delete a._pending.closed; save(a); }
+        showOrder(doc, prod, pv.order, pv.t); return; // nếu đã trả tiền, lần kiểm tra đầu tiên sẽ hiện link tải ngay
+      }
+    }
     let order;
     try {
       const body = { docId: doc.id, path: location.pathname.startsWith("/tai-lieu/") ? location.pathname : "/" };
@@ -184,6 +232,7 @@
     prod = prod || {};
     const mob = isMobile();
     const P = products || {}, bc = bestCombo(doc, P);
+    const cp = v => ` <button class="paycp" type="button" data-cp="${esc(v)}">Chép</button>`;
     let bump = "";
     if (bc) {
       const [cid, x] = bc, extra = Number(x.price) - Number(order.amount);
@@ -196,11 +245,12 @@
       <p class="sub">${esc(doc.title || prod.name)}</p>
       ${mobBtns}
       <div class="payqr" id="payQr"></div>
-      ${mob ? `<button class="paybtn alt" type="button" id="paySaveQr">⬇ Lưu ảnh mã QR</button>` : ""}
+      ${mob ? `<button class="paybtn alt" type="button" id="paySaveQr">⬇ Lưu ảnh mã QR</button><p class="paynote" id="payQrTip" style="text-align:center"></p>` : ""}
       <div class="payrows">
-        <div><span>Số tiền</span><b>${vnd(order.amount)}</b></div>
-        <div><span>Nội dung</span><b>${esc(order.description)}</b></div>
-        <div><span>Tài khoản</span><b>${esc(order.accountNumber || "")}</b></div>
+        <div><span>Số tiền</span><b>${vnd(order.amount)}${cp(order.amount)}</b></div>
+        <div><span>Nội dung</span><b>${esc(order.description)}${cp(order.description)}</b></div>
+        ${BANKS[order.bin] ? `<div><span>Ngân hàng</span><b>${esc(BANKS[order.bin])}</b></div>` : ""}
+        <div><span>Tài khoản</span><b>${esc(order.accountNumber || "")}${order.accountNumber ? cp(order.accountNumber) : ""}</b></div>
         <div><span>Chủ tài khoản</span><b>${esc(order.accountName || "")}</b></div>
       </div>
       <div class="paywait" id="payWait"><i></i>Đang chờ thanh toán… <span id="payCd"></span></div>
@@ -209,9 +259,12 @@
       ${bump}
       <p class="payhelp">💬 Khó thanh toán hoặc muốn chuyển khoản trực tiếp? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener"><b>0388 202 311</b></a>, gửi tài liệu ngay.</p>`);
     const box = $("#payQr");
-    if (window.QRCode) new QRCode(box, { text: order.qrCode, width: 220, height: 220, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
+    const png = qrPng(order);
+    if (png) box.innerHTML = `<img alt="Mã QR thanh toán ${vnd(order.amount)}" width="252" height="270" src="${png}">`;
+    else if (window.QRCode) new QRCode(box, { text: order.qrCode, width: 220, height: 220, colorDark: "#152033", correctLevel: QRCode.CorrectLevel.M });
     else box.innerHTML = `<img alt="Mã QR thanh toán" width="220" height="220" src="https://img.vietqr.io/image/${esc(order.bin)}-${esc(order.accountNumber)}-qr_only.png?amount=${order.amount}&addInfo=${encodeURIComponent(order.description)}">`;
     const sq = $("#paySaveQr"); if (sq) sq.onclick = saveQr;
+    document.querySelectorAll("#payOv [data-cp]").forEach(b => b.onclick = () => copyText(b));
     const bb = document.querySelector("[data-bump]");
     if (bb) bb.onclick = () => { const cid = bb.dataset.bump, x = P[cid]; try { window.gtag && gtag("event", "nang_cap_combo", { combo_id: cid, page_location: location.href }); } catch {} buy({ id: cid, title: x.title }, x); };
     poll(doc, order, prod, t0);
@@ -355,11 +408,11 @@
     bought: cid => { const v = store()[cid]; return !!(v && v.exp > Date.now()); }
   };
   document.dispatchEvent(new Event("kta-ready"));
-  // quay lại từ trang thanh toán của combo (payOS trả về trang chủ hoặc /combo)
+  // quay lại từ trang thanh toán, cả combo và bộ lẻ (payOS trả về trang chủ hoặc /combo)
   (async () => { const pend = store()._pending, q = new URLSearchParams(location.search).get("don");
-    if (pend && q && String(pend.order.orderCode) === q && String(pend.docId).startsWith("cb-") && !location.pathname.startsWith("/tai-lieu/")) {
+    if (pend && q && String(pend.order.orderCode) === q && !location.pathname.startsWith("/tai-lieu/")) {
       const P = await getProducts(); modal(`<h3>Đang kiểm tra thanh toán…</h3><div class="paywait" id="payWait"><i></i>Vui lòng đợi <span id="payCd"></span></div>`);
-      poll({ id: pend.docId, title: (P[pend.docId] || {}).title }, pend.order, P[pend.docId], pend.t); return; }
+      poll({ id: pend.docId, title: pend.title || (P[pend.docId] || {}).title }, pend.order, P[pend.docId], pend.t); return; }
     if (!q) { pendingBar(false); scheduleBar(); } })();
   apply(currentDoc());
 })();
