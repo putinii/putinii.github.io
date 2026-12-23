@@ -34,8 +34,11 @@
       <p class="lmsg" role="status" aria-live="polite"></p>
       <small>Không bán, không chia sẻ email của bạn. Xem <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</small>
     </form></div>`;
+  // Trang /tiktok có sẵn ô #leadTop ở đầu trang: đặt form vào đó và luôn hiện. Các trang khác giữ form ở cuối trang.
+  const top = document.getElementById("leadTop");
   const foot = document.querySelector("footer");
-  (foot ? foot.parentNode : document.body).insertBefore(box, foot || null);
+  if (top) top.appendChild(box);
+  else (foot ? foot.parentNode : document.body).insertBefore(box, foot || null);
 
   const f = box.querySelector("form"), btn = f.querySelector("button"), msg = f.querySelector(".lmsg"), cb = f.consent;
   const say = (t, cls) => { msg.textContent = t; msg.className = "lmsg" + (cls ? " " + cls : ""); };
@@ -57,7 +60,7 @@
     const h = location.hash.slice(1);
     const doc = currentDoc();
     const home = !h && !window.__PAGE && !window.__CAT && !window.__DOC && (location.pathname === "/" || location.pathname === "/index.html");
-    box.hidden = !(doc || home);
+    box.hidden = !(doc || home || top);
     if (doc && !f.grade.dataset.touched) f.grade.value = gradeOf(doc);
   }
   f.grade.addEventListener("change", () => { f.grade.dataset.touched = "1"; });
