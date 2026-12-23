@@ -1637,3 +1637,38 @@ if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead
     document.querySelectorAll("#view .phead p, #view .files li span").forEach(el => { if (/Tiếng Anh lớp/.test(el.textContent)) el.textContent = el.textContent.replace(/Tiếng Anh lớp/g, sj[0] + " lớp"); }); };
   if (/^\/tai-lieu\//.test(location.pathname)) { const id = window.__DOC; const d = id && DOCS.find(x => x.id === id); if (d) setTimeout(() => addBig(d), 0); }
 })();
+
+;/* ===== Bài con tách từ kho lớn: nút tải từng file, bài cùng nhóm, mục lục trong trang kho =====
+   data.json[id]: x = [[nhãn, id file]], k = id kho cha; data.json[kho].ch = [[nhóm, [id bài con]]] */
+(function () {
+  const st = document.createElement("style");
+  st.textContent = ".khotoc details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}.khotoc summary{cursor:pointer;padding:12px 14px;font-weight:700}.khotoc details ul{margin:0;padding:0 14px 12px 30px}.khotoc li{margin:6px 0}main .khotoc{margin-top:0}.side .dl+.dl{margin-top:8px}";
+  document.head.appendChild(st);
+  const _v = viewDoc;
+  viewDoc = function (d) {
+    _v(d);
+    const J = window.__PVJ || {}, S = window.__SLUG || {}, p = J[d.id]; if (!p) return;
+    const by = {}; DOCS.forEach(x => by[x.id] = x);
+    const li = id => by[id] ? '<li><a href="/tai-lieu/' + S[id] + '">' + esc(by[id].title) + "</a></li>" : "";
+    const main = document.querySelector("#view .side .dl"), info = document.querySelector("#view .panel.intro");
+    if (p.x && main) {
+      const url = id => "https://drive.google.com/uc?export=download&id=" + id;
+      if (p.x.length > 1) main.firstChild.textContent = "⬇ " + p.x[0][0];
+      p.x.slice(1).reverse().forEach(([n, id]) => {
+        const b = document.createElement("button"); b.className = "dl"; b.innerHTML = "⬇ " + esc(n) + "<small>Mở tệp trên Google Drive</small>";
+        b.onclick = () => openDonate({ url: url(id), size: "Tải tệp về máy / điện thoại" }); main.after(b);
+      });
+    }
+    if (p.k && J[p.k] && J[p.k].ch && info) {
+      const g = J[p.k].ch.find(c => c[1].includes(d.id)); if (!g) return;
+      const i = g[1].indexOf(d.id), near = g[1].slice(Math.max(0, i - 5), i + 6).filter(x => x !== d.id);
+      info.parentNode.insertAdjacentHTML("beforeend", '<div class="panel"><h3>' + esc(g[0]) + '</h3><ul class="tips">' + near.map(li).join("") + '<li><a href="/tai-lieu/' + S[p.k] + '"><b>Xem toàn bộ kho ôn thi vào 10</b></a></li></ul></div>');
+      const c = document.querySelector("#view .crumb"); if (c) c.innerHTML = c.innerHTML.replace(/›[^›]*$/, '› <a href="/tai-lieu/' + S[p.k] + '">Kho ôn thi vào 10</a>');
+    }
+    if (p.ch && info) {
+      const old = document.getElementById("khotoc"); if (old) old.remove();
+      const n = p.ch.reduce((a, c) => a + c[1].length, 0);
+      info.parentNode.insertAdjacentHTML("afterbegin", '<div class="panel khotoc"><h3>📑 Từng bài trong kho (' + n + " bài)</h3>" + p.ch.map(c => "<details><summary>" + esc(c[0]) + " – " + c[1].length + " bài</summary><ul>" + c[1].map(li).join("") + "</ul></details>").join("") + "</div>");
+    }
+  };
+})();
