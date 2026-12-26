@@ -1045,6 +1045,8 @@ route();
 (function () {
   const css = `
   .card .cover.img{padding:0;overflow:hidden;position:relative;font-size:0}
+  .pcimg{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}.pcimg.big{aspect-ratio:16/9;border-radius:16px;box-shadow:0 10px 26px rgba(30,40,90,.22)}
+  .paygift{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:14px;line-height:1.55}
   .card .cover.pcw{height:auto;padding:0;display:block;font-size:inherit}
   .pc{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:stretch;overflow:hidden;color:var(--fg);font-family:inherit}
   .pc.l1{flex-direction:row-reverse;background:radial-gradient(circle at 12% 85%,rgba(255,255,255,.25),transparent 42%),linear-gradient(200deg,var(--a),var(--b))}
@@ -1156,6 +1158,8 @@ route();
     return { head, subj, badge, ticks: ticks.slice(0, 3), ic };
   }
   function posterHTML(d, img, big, i) {
+    const own = PV[d.id] && PV[d.id].c;
+    if (own) return '<img class="pcimg' + (big ? ' big' : '') + '" loading="lazy" src="' + (big ? own : own.replace(/\.jpg$/, "-s.jpg")) + '" alt="' + esc(d.title) + '">';
     const k = coverInfo(d), n = i == null ? hashOf(d.id) : i, P = PALS[n % PALS.length], L = n % 3;
     return '<div class="pc l' + L + (P.light ? " light" : "") + (big ? " big" : "") + '" style="--a:' + P.a + ';--b:' + P.b + ';--fg:' + P.fg + ';--hl:' + P.hl + ';--bd:' + P.bd + '">' +
       (!big && d.isNew ? '<span class="pc-new">MỚI</span>' : '') +
@@ -1621,7 +1625,7 @@ route();
   window.removeEventListener("hashchange", _r); window.addEventListener("hashchange", route);
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
 })();
-if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=8"; document.body.appendChild(s); }
+if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=9"; document.body.appendChild(s); }
 if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=3"; document.body.appendChild(s); }
 
 ;/* ===== Ảnh đại diện lớn trên trang tài liệu (thay biểu tượng cạnh tiêu đề) ===== */

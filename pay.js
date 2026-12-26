@@ -368,6 +368,8 @@
     let html = "";
     if (parts.length) html += `📦 Trọn bộ gồm: ${parts.join(" · ")}`;
     if (prod.sold >= 2) html += `${html ? "<br>" : ""}<span class="paysold">🔥 ${prod.sold} thầy cô đã mua bộ này</span>`;
+    const km = ((window.__PVJ || {})[doc.id] || {}).km;
+    if (km && !nb.parentElement.querySelector(".paygift")) nb.insertAdjacentHTML("afterend", `<div class="paygift">🎁 <b>Tặng kèm 2 bộ</b>: ${esc(km)}</div>`);
     const anchor = nb.parentElement.querySelector(".paylock") || nb.parentElement.querySelector(".paycbq") || nb;
     if (html) anchor.insertAdjacentHTML("afterend", `<div class="payinfo">${html}</div>`);
     const tail = nb.parentElement.querySelector(".payinfo") || anchor;
