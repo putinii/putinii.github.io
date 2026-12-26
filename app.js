@@ -1684,3 +1684,12 @@ if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead
     }
   };
 })();
+
+;/* ẩn tải */(function () {
+  const run = d => {
+    const J = window.__PVJ || {}, p = d && J[d.id], s = document.querySelector("#view .side .panel"); if (!p || !p.off || !s || s.querySelector(".offl")) return;
+    const l = (J.__off || {})[d.cat] || [["/combo", "Xem các combo tài liệu"]];
+    s.innerHTML = '<h3>Tài liệu đang cập nhật</h3><p class="note" style="font-size:15px">Link tải tạm ẩn để Học Liệu Xanh thay bản mới. Thầy cô tham khảo:</p><ul class="tips offl">' + l.map(x => '<li><a href="' + x[0] + '">' + esc(x[1]) + "</a></li>").join("") + "</ul>";
+  };
+  const _v = viewDoc; viewDoc = function (d) { _v(d); run(d); [300, 1500].forEach(t => setTimeout(() => run(d), t)); };
+})();
