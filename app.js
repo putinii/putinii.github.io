@@ -1380,23 +1380,28 @@ route();
 
   const css = `
   .hotnav{color:#e0562f!important;font-weight:700!important}
-  .hotpromo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+  .hotpromo{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
   .hotpromo .hpc{display:flex;gap:16px;align-items:center;border-radius:20px;padding:22px 24px;color:#fff;border:3px solid #ffd54a;box-shadow:0 10px 26px rgba(60,30,120,.18);min-width:0}
   .hotpromo .hpc.ss{background:linear-gradient(120deg,#ff9800,#ff5a1f 55%,#ff3d00)}
   .hotpromo .hpc.hs{background:linear-gradient(120deg,#3f3fb8,#6a2db0 55%,#7a1fa2)}
+  .hotpromo .hpc.v10{background:linear-gradient(120deg,#0288d1,#1565c0 55%,#0d47a1)}
   .hotpromo .hpc.cb{background:linear-gradient(120deg,#0f9d58,#0b8043 55%,#05683a)}
   .hotpromo .hp-ic{font-size:54px;line-height:1;flex-shrink:0;animation:hpw 1.6s ease-in-out infinite}
   @keyframes hpw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.08)}}
   .hotpromo .hp-b{flex:1;min-width:0}
   .hotpromo .hp-tag{display:inline-block;background:#ffd54a;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 14px;margin-bottom:8px}
-  .hotpromo .ss .hp-tag{color:#c62800}.hotpromo .hs .hp-tag{color:#4b1d8f}.hotpromo .cb .hp-tag{color:#05683a}
+  .hotpromo .ss .hp-tag{color:#c62800}.hotpromo .hs .hp-tag{color:#4b1d8f}.hotpromo .v10 .hp-tag{color:#0d47a1}.hotpromo .cb .hp-tag{color:#05683a}
   .hotpromo h3{margin:0;font-size:24px;line-height:1.3;color:#fff;font-weight:800}
   .hotpromo p{margin:6px 0 0;font-size:15px;color:#fff;opacity:.92}
   .hotpromo .hp-go{display:inline-block;margin-top:14px;background:#fff;font-weight:800;font-size:17px;border-radius:999px;padding:11px 26px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-  .hotpromo .ss .hp-go{color:#c62800!important}.hotpromo .hs .hp-go{color:#5b21b6!important}.hotpromo .cb .hp-go{color:#05683a!important}
+  .hotpromo .ss .hp-go{color:#c62800!important}.hotpromo .v10 .hp-go{color:#0d47a1!important}.hotpromo .cb .hp-go{color:#05683a!important}
   .hotpromo .hp-go:hover{transform:translateY(-1px)}
-  @media (max-width:1180px){.hotpromo .hpc{padding:18px 16px;gap:12px}.hotpromo .hp-ic{font-size:42px}.hotpromo h3{font-size:20px}.hotpromo p{font-size:14px}.hotpromo .hp-tag{font-size:12px;padding:4px 10px}.hotpromo .hp-go{font-size:15px;padding:9px 18px}}
-  @media (max-width:820px){.hotpromo{grid-template-columns:1fr}.hotpromo .hpc{padding:16px}.hotpromo .hp-ic{font-size:40px}.hotpromo h3{font-size:19px}}
+  .hotpromo .hp-ls{display:grid;gap:7px;margin-top:10px}
+  .hotpromo .hp-ls a{display:block;background:#fff;color:#3b1a78!important;border-radius:12px;padding:7px 12px;font-size:13.5px;line-height:1.35;font-weight:600}
+  .hotpromo .hp-ls b{color:#6a1fb0;font-weight:800;margin-right:3px}
+  @media (min-width:1001px){.hotpromo .hpc{flex-direction:column;align-items:flex-start;gap:10px;padding:18px}.hotpromo .hp-b{display:flex;flex-direction:column;align-items:flex-start;width:100%}.hotpromo .hp-ic{font-size:42px}.hotpromo h3{font-size:20px}.hotpromo p{font-size:14px;margin-bottom:14px}.hotpromo .hp-tag{font-size:12px;padding:4px 11px}.hotpromo .hp-go{font-size:15px;padding:9px 20px;margin-top:auto}.hotpromo .hp-ls{width:100%}}
+  @media (max-width:1000px){.hotpromo{grid-template-columns:1fr 1fr}.hotpromo .hpc{padding:16px;gap:12px}.hotpromo .hp-ic{font-size:42px}.hotpromo h3{font-size:19px}.hotpromo p{font-size:14px}.hotpromo .hp-tag{font-size:12px;padding:4px 10px}.hotpromo .hp-go{font-size:15px;padding:9px 18px}}
+  @media (max-width:700px){.hotpromo{grid-template-columns:1fr}.hotpromo .hp-ic{font-size:40px}}
   .hot-hero{background:linear-gradient(135deg,#ff6a3d,#e0562f 45%,#b8326e);color:#fff;padding:34px 0 30px}
   .hot-hero h1{margin:6px 0 8px;font-size:clamp(26px,4.2vw,40px);line-height:1.2}
   .hot-hero p{margin:0;max-width:760px;color:#ffe9e0;font-size:16px}
@@ -1426,10 +1431,13 @@ route();
         <h3>${esc(SEASON_TITLE[s.k] || s.name)}</h3>
         <p>Bộ đề mới 2026-2027 · có file nghe mp3 · đáp án chi tiết · đủ các lớp</p>
         <a class="hp-go" href="${HOT_URL}">Xem ngay →</a></div></div>
-      <div class="hpc hs"><div class="hp-ic">🏆</div><div class="hp-b"><span class="hp-tag">🏆 Mùa thi HSG</span>
-        <h3>Đề thi học sinh giỏi & đề ôn HSG</h3>
-        <p>Đề HSG các tỉnh 2026-2027 · form mới · có file nghe · đáp án chi tiết</p>
-        <a class="hp-go" href="${HOT_URL}#hot-hsg">Xem ngay →</a></div></div>
+      <div class="hpc v10"><div class="hp-ic">🎯</div><div class="hp-b"><span class="hp-tag">🎯 Thi vào 10</span>
+        <h3>Đề ôn thi vào lớp 10 các tỉnh</h3>
+        <p>Đề theo cấu trúc từng tỉnh · chuyên & không chuyên · đáp án chi tiết</p>
+        <a class="hp-go" href="/thi-vao-10">Xem ngay →</a></div></div>
+      <div class="hpc hs"><div class="hp-ic">🎓</div><div class="hp-b"><span class="hp-tag">🎓 TNQG · ĐGNL · TSA</span>
+        <h3>Luyện thi tốt nghiệp & đại học</h3>
+        <div class="hp-ls"><a href="/thpt-qg"><b>TNQG</b> Thi tốt nghiệp THPT</a><a href="/dgnl"><b>ĐGNL</b> Đánh giá năng lực HSA, V-ACT</a><a href="/tsa"><b>TSA</b> Đánh giá tư duy Bách khoa</a></div></div></div>
       <div class="hpc cb"><div class="hp-ic">💰</div><div class="hp-b"><span class="hp-tag">💰 Combo tiết kiệm</span>
         <h3>Combo tài liệu giảm đến 55%</h3>
         <p>Mua nhiều bộ cùng lúc · quét QR 1 lần · nhận link tải tất cả ngay</p>
