@@ -552,14 +552,9 @@ function donateBanner() {
     </div>
   </div>`;
 }
-const SVC_ZALO = ["https://zalo.me/0989309502", "0989 309 502"]; // Zalo riêng của banner này
-const SVC_LIST = ["Sáng kiến kinh nghiệm (SKKN)", "Giáo án, bài giảng PPT ứng dụng AI – NLS", "Game PowerPoint dạy học", "Bài dự thi GVG, bài thi theo yêu cầu"];
+const SVC_ZALO = "https://zalo.me/0989309502"; // Zalo riêng của banner này
 function svcBanner(pos, compact) {
-  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${SVC_ZALO[0]}" target="_blank" rel="noopener">
-    <div class="sb-l"><span class="sb-tag">NHẬN LÀM THEO YÊU CẦU</span>
-      <b class="sb-h">Hỗ trợ giáo viên – làm theo đúng yêu cầu của thầy cô</b>
-      <ul><li class="sb-de">Đề thi theo yêu cầu: đủ file nghe, ma trận, đáp án – <b>chỉ 10K/đề</b></li>${SVC_LIST.map(x => `<li>${x}</li>`).join("")}</ul></div>
-    <div class="sb-cta"><small>Liên hệ Zalo</small><b>${SVC_ZALO[1]}</b><span>Bấm để nhắn ngay →</span></div></a>`;
+  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${SVC_ZALO}" target="_blank" rel="noopener"><div class="sb-l"><span class="sb-tag">🔥 NHẬN LÀM THEO YÊU CẦU</span><b class="sb-h">Nhận làm đề thi theo yêu cầu</b><span class="sb-s">Đủ <b>file nghe</b>, <b>ma trận</b>, <b>đáp án</b></span><ul><li>Sáng kiến kinh nghiệm (SKKN)</li><li>Giáo án, bài giảng PPT ứng dụng AI – NLS</li><li>Game PowerPoint dạy học</li><li>Bài dự thi GVG, bài thi theo yêu cầu</li></ul></div><div class="sb-p"><small>CHỈ</small><b>10K</b><small>/ĐỀ</small></div><div class="sb-cta"><small>Nhắn Zalo ngay</small><b>0989 309 502</b><span>💬 Bấm để đặt đề →</span></div></a>`;
 }
 function svcStrip() {
   return `<div class="svcstrip">
@@ -666,8 +661,8 @@ function viewCat(key) {
   $("#view").innerHTML = `<div class="wrap">
     <div class="crumb"><a href="/#">Trang chủ</a> › <a href="/#${isGrade ? "cac-lop" : "chung-chi"}">${esc(c.group)}</a> › ${esc(c.short)}</div>
     <div class="phead" style="background:${c.color}"><div class="ic">${c.icon}</div><div><h1>${esc(c.name)}</h1><p>${esc(c.desc)}</p></div></div>
-    ${svcStrip()}
     ${svcBanner("danh-muc")}
+    ${svcStrip()}
     ${key === "game-day-hoc" ? gameHub() : ""}
     <div class="filters">
       ${isGrade ? `<div class="chips"><b>Chọn lớp:</b>${siblings}</div>` : ""}
@@ -1455,7 +1450,7 @@ route();
     const h = promoHTML(); if (h) el.insertAdjacentHTML(pos, h);
   }
   const _h = viewHome; viewHome = function (a) { _h(a); addPromo("#view .hero + .wrap", "afterbegin"); document.querySelector("#view .hero + .wrap")?.insertAdjacentHTML("afterbegin", svcBanner("trang-chu")); };
-  const _c = viewCat; viewCat = function (k) { _c(k); addPromo("#view .phead", "afterend"); };
+  const _c = viewCat; viewCat = function (k) { _c(k); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
   const _d = viewDoc; viewDoc = function (d) { _d(d); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
   const _s = viewSearch; viewSearch = function () { _s(); addPromo("#view #sf2", "afterend"); };
 
