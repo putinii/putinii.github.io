@@ -1684,3 +1684,6 @@ if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead
     }
   };
 })();
+
+/* 27/12/2026: banner nhận làm đề theo yêu cầu, đầu mọi trang (lam-de.js) */
+(function () { const s = document.createElement("script"); s.src = "/lam-de.js"; s.async = true; document.head.appendChild(s); })();
