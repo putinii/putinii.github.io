@@ -552,9 +552,9 @@ function donateBanner() {
     </div>
   </div>`;
 }
-const SVC_ZALO = "https://zalo.me/0989309502"; // Zalo riêng của banner này
+const SVC_ZALO = "https://zalo.me/0388202311"; // Zalo riêng của banner này
 function svcBanner(pos, compact) {
-  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${SVC_ZALO}" target="_blank" rel="noopener"><div class="sb-l"><span class="sb-tag">🔥 NHẬN LÀM THEO YÊU CẦU</span><b class="sb-h">Nhận làm đề thi theo yêu cầu</b><span class="sb-s">Đủ <b>file nghe</b>, <b>ma trận</b>, <b>đáp án</b></span><ul><li>Sáng kiến kinh nghiệm (SKKN)</li><li>Giáo án, bài giảng PPT ứng dụng AI – NLS</li><li>Game PowerPoint dạy học</li><li>Bài dự thi GVG, bài thi theo yêu cầu</li></ul></div><div class="sb-p"><small>CHỈ</small><b>10K</b><small>/ĐỀ</small></div><div class="sb-cta"><small>Nhắn Zalo ngay</small><b>0989 309 502</b><span>💬 Bấm để đặt đề →</span></div></a>`;
+  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${SVC_ZALO}" target="_blank" rel="noopener"><div class="sb-l"><span class="sb-tag">🔥 NHẬN LÀM THEO YÊU CẦU</span><b class="sb-h">Nhận làm đề thi theo yêu cầu</b><span class="sb-s">Đủ <b>file nghe</b>, <b>ma trận</b>, <b>đáp án</b></span><ul><li>Sáng kiến kinh nghiệm (SKKN)</li><li>Giáo án, bài giảng PPT ứng dụng AI – NLS</li><li>Game PowerPoint dạy học</li><li>Bài dự thi GVG, bài thi theo yêu cầu</li></ul></div><div class="sb-p"><small>CHỈ</small><b>10K</b><small>/ĐỀ</small></div><div class="sb-cta"><small>Nhắn Zalo ngay</small><b>0388 202 311</b><span>💬 Bấm để đặt đề →</span></div></a>`;
 }
 function svcStrip() {
   return `<div class="svcstrip">
