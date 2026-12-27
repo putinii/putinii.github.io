@@ -552,13 +552,14 @@ function donateBanner() {
     </div>
   </div>`;
 }
-const SVC_LIST = ["Sáng kiến kinh nghiệm (SKKN)", "Giáo án, bài giảng PPT ứng dụng AI – NLS", "Đề thi, đề kiểm tra kèm ma trận", "Game PowerPoint dạy học", "Bài dự thi GVG, bài thi theo yêu cầu"];
+const SVC_ZALO = ["https://zalo.me/0989309502", "0989 309 502"]; // Zalo riêng của banner này
+const SVC_LIST = ["Sáng kiến kinh nghiệm (SKKN)", "Giáo án, bài giảng PPT ứng dụng AI – NLS", "Game PowerPoint dạy học", "Bài dự thi GVG, bài thi theo yêu cầu"];
 function svcBanner(pos, compact) {
-  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${esc(CONFIG.serviceZalo)}" target="_blank" rel="noopener">
+  return `<a class="svcban${compact ? " svcban-m" : ""}" data-service data-pos="${pos}" href="${SVC_ZALO[0]}" target="_blank" rel="noopener">
     <div class="sb-l"><span class="sb-tag">NHẬN LÀM THEO YÊU CẦU</span>
       <b class="sb-h">Hỗ trợ giáo viên – làm theo đúng yêu cầu của thầy cô</b>
-      <ul>${SVC_LIST.map(x => `<li>${x}</li>`).join("")}</ul></div>
-    <div class="sb-cta"><small>Liên hệ Zalo</small><b>${esc(CONFIG.servicePhone)}</b><span>Bấm để nhắn ngay →</span></div></a>`;
+      <ul><li class="sb-de">Đề thi theo yêu cầu: đủ file nghe, ma trận, đáp án – <b>chỉ 10K/đề</b></li>${SVC_LIST.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="sb-cta"><small>Liên hệ Zalo</small><b>${SVC_ZALO[1]}</b><span>Bấm để nhắn ngay →</span></div></a>`;
 }
 function svcStrip() {
   return `<div class="svcstrip">
@@ -1453,7 +1454,7 @@ route();
     const el = document.querySelector(where); if (!el) return;
     const h = promoHTML(); if (h) el.insertAdjacentHTML(pos, h);
   }
-  const _h = viewHome; viewHome = function (a) { _h(a); addPromo("#view .hero + .wrap", "afterbegin"); };
+  const _h = viewHome; viewHome = function (a) { _h(a); addPromo("#view .hero + .wrap", "afterbegin"); document.querySelector("#view .hero + .wrap")?.insertAdjacentHTML("afterbegin", svcBanner("trang-chu")); };
   const _c = viewCat; viewCat = function (k) { _c(k); addPromo("#view .phead", "afterend"); };
   const _d = viewDoc; viewDoc = function (d) { _d(d); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
   const _s = viewSearch; viewSearch = function () { _s(); addPromo("#view #sf2", "afterend"); };
@@ -1470,6 +1471,7 @@ route();
         <h1>${s.icon} ${s === HSG_TAB ? "Tài liệu HOT: đề thi học sinh giỏi" : "Tài liệu HOT mùa " + esc(s.name.toLowerCase())}</h1>
         <p>${esc(s.desc)} Danh sách tự cập nhật theo thời điểm trong năm học — tải miễn phí, không cần đăng ký.</p></div></div>
       <div class="wrap">
+        ${svcBanner("tai-lieu-hot")}
         <div class="seasons">${SEASONS.concat(HSG_TAB).map(x => `<button class="season ${x === s ? "on" : ""}${x === HSG_TAB ? " hsgt" : ""}" data-season="${x.k}">${x === now ? '<span class="now">Đang diễn ra</span>' : ""}<b>${x.icon} ${esc(x.name)}</b><small>${esc(x.months)}</small></button>`).join("")}</div>
         <div class="chips" style="margin-top:12px"><b>Cấp học:</b>${LVN.map(([k, n]) => `<button class="chip ${lvSel === k ? "on" : ""}" data-lv="${k}">${n}</button>`).join("")}</div>
         ${lists(s, lvSel).map(([title, k, l]) => { return `<section class="hotsec"${k === "hsg" ? ' id="hot-hsg"' : ""}><h2>${title}</h2><p class="cnt">${l.length} bộ tài liệu</p>${grid(l.slice(0, 24))}${l.length > 24 ? `<p style="text-align:center;margin:12px 0"><button class="chip on" data-all="${k}">Xem thêm ${l.length - 24} bộ ↓</button></p>` : ""}</section>`; }).join("")}
@@ -1684,6 +1686,3 @@ if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead
     }
   };
 })();
-
-/* 27/12/2026: banner nhận làm đề theo yêu cầu, đầu mọi trang (lam-de.js) */
-(function () { const s = document.createElement("script"); s.src = "/lam-de.js"; s.async = true; document.head.appendChild(s); })();
