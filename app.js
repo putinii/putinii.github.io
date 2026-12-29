@@ -671,8 +671,8 @@ function viewCat(key) {
       ${types.length > 1 ? `<div class="chips"><b>Loại:</b><button class="chip ${state.type==="all"?"on":""}" data-type="all">Tất cả</button>${types.map(t => `<button class="chip ${state.type===t?"on":""}" data-type="${t}">${TYPES[t].icon} ${esc(TYPES[t].name)}</button>`).join("")}</div>` : ""}
       ${series.length > 1 ? `<div class="chips"><b>Bộ sách:</b><button class="chip ${state.series==="all"?"on":""}" data-series="all">Tất cả</button>${series.map(s => `<button class="chip ${state.series===s?"on":""}" data-series="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
     </div>
-    ${key === "thi-vao-10" ? `<div class="chips" id="bvvao10" style="margin:0 0 14px"><b>Cấu trúc đề &amp; cách ôn 2027:</b><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-ha-noi-2027">Hà Nội</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-tp-hcm-2027">TP.HCM</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-dong-nai-2027">Đồng Nai</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-bac-ninh-2027">Bắc Ninh</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-ninh-binh-2027">Ninh Bình</a></div>` : ""}
     <div id="cbsec"></div>
+    <div id="bvlq"></div>
     <p style="color:var(--muted);margin:0 0 12px">${list.length} ${key === "game-day-hoc" ? "game PowerPoint" : "bộ tài liệu"}</p>
     ${grid(list.slice(0, shown))}
     ${list.length > shown ? `<div style="text-align:center;margin:18px 0"><button class="chip on" id="more">Xem thêm ${Math.min(PAGE, list.length - shown)} bộ ↓</button></div>` : ""}
@@ -682,7 +682,21 @@ function viewCat(key) {
   document.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { state.type = b.dataset.type; shown = PAGE; viewCat(key); });
   document.querySelectorAll("[data-series]").forEach(b => b.onclick = () => { state.series = b.dataset.series; shown = PAGE; viewCat(key); });
   const y = window.scrollY; $("#more")?.addEventListener("click", () => { shown += PAGE; viewCat(key); window.scrollTo(0, y); });
-  fillCombos(key);
+  fillCombos(key); fillBaiViet(key);
+}
+
+/* ---------- Link sang bài viết SEO (bai-viet/lienket.json, sinh bởi bai-viet-seo/lo-2/dung.py) ---------- */
+let _bv = null;
+const loadBV = () => _bv || (_bv = fetch("/bai-viet/lienket.json").then(r => r.ok ? r.json() : { c: {}, d: {} }).catch(() => ({ c: {}, d: {} })));
+async function fillBaiViet(key) {
+  const box = document.getElementById("bvlq"); if (!box) return;
+  const m = (await loadBV()).c[key]; if (!m || document.getElementById("bvlq") !== box) return;
+  box.style.margin = "0 0 14px";
+  box.innerHTML = Object.entries(m).map(([n, L]) => `<div class="chips" style="margin:0 0 8px"><b>${esc(n)}:</b>${L.map(([t, s]) => `<a class="chip" href="/bai-viet/${s}">${esc(t)}</a>`).join("")}</div>`).join("");
+}
+async function linkBaiViet(id) {
+  const m = (await loadBV()).d[id], w = document.querySelector("#view .wrap"); if (!m || !w || w.querySelector(".bvl")) return;
+  w.insertAdjacentHTML("beforeend", `<p class="bvl">📖 Bài viết hướng dẫn: <a href="/bai-viet/${m[1]}">${esc(m[0])}</a></p>`);
 }
 
 /* ---------- Kho game dạy học: 2 mục con ---------- */
@@ -1455,7 +1469,7 @@ route();
   }
   const _h = viewHome; viewHome = function (a) { _h(a); addPromo("#view .hero + .wrap", "afterbegin"); document.querySelector("#view .hero + .wrap")?.insertAdjacentHTML("afterbegin", svcBanner("trang-chu")); };
   const _c = viewCat; viewCat = function (k) { _c(k); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
-  const _d = viewDoc; viewDoc = function (d) { _d(d); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
+  const _d = viewDoc; viewDoc = function (d) { _d(d); linkBaiViet(d.id); addPromo(document.querySelector("#view .phead + .svcban") ? "#view .phead + .svcban" : "#view .phead", "afterend"); };
   const _s = viewSearch; viewSearch = function () { _s(); addPromo("#view #sf2", "afterend"); };
 
   /* ---- Trang /tai-lieu-hot ---- */
