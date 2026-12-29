@@ -671,6 +671,7 @@ function viewCat(key) {
       ${types.length > 1 ? `<div class="chips"><b>Loại:</b><button class="chip ${state.type==="all"?"on":""}" data-type="all">Tất cả</button>${types.map(t => `<button class="chip ${state.type===t?"on":""}" data-type="${t}">${TYPES[t].icon} ${esc(TYPES[t].name)}</button>`).join("")}</div>` : ""}
       ${series.length > 1 ? `<div class="chips"><b>Bộ sách:</b><button class="chip ${state.series==="all"?"on":""}" data-series="all">Tất cả</button>${series.map(s => `<button class="chip ${state.series===s?"on":""}" data-series="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
     </div>
+    ${key === "thi-vao-10" ? `<div class="chips" id="bvvao10" style="margin:0 0 14px"><b>Cấu trúc đề &amp; cách ôn 2027:</b><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-ha-noi-2027">Hà Nội</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-tp-hcm-2027">TP.HCM</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-dong-nai-2027">Đồng Nai</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-bac-ninh-2027">Bắc Ninh</a><a class="chip" href="/bai-viet/cau-truc-de-thi-vao-10-mon-tieng-anh-ninh-binh-2027">Ninh Bình</a></div>` : ""}
     <div id="cbsec"></div>
     <p style="color:var(--muted);margin:0 0 12px">${list.length} ${key === "game-day-hoc" ? "game PowerPoint" : "bộ tài liệu"}</p>
     ${grid(list.slice(0, shown))}
@@ -1020,6 +1021,7 @@ function viewLegal(k) {
 function go(h) { if (location.hash.slice(1) === h) route(); else location.hash = h; }
 function route() {
   closeDonate();
+  if (window.__PAGE === "baiviet" && !location.hash.slice(1)) return; // trang bài viết tĩnh, giữ nguyên nội dung
   document.title = CONFIG.siteName + " – Tài liệu Tiếng Anh miễn phí";
   const h = location.hash.slice(1);
   if (!h && window.__PAGE === "hotro") return viewSupport();
