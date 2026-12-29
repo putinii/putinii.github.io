@@ -1,3 +1,5 @@
+/* Trang có <meta name="giu-seo">: giữ title, dữ liệu có cấu trúc, đoạn mở đầu, FAQ của trang tĩnh khi app.js dựng lại (sinh bởi seo-san-pham/seo.py) */
+window.__GIU = document.querySelector('meta[name="giu-seo"]') ? { t: document.title, ld: (document.getElementById("ld") || {}).textContent, m: (document.getElementById("modau") || {}).outerHTML, f: (document.getElementById("faq") || {}).outerHTML } : null;
 /* Google Analytics 4 */
 (function () {
   var id = "G-MFHB37ELXG";
@@ -1639,6 +1641,19 @@ route();
   route = function () { if (!location.hash.slice(1) && window.__PAGE === "thongke") return viewStats(); return _r(); };
   window.removeEventListener("hashchange", _r); window.addEventListener("hashchange", route);
   if (window.__PAGE === "thongke" && !location.hash.slice(1)) viewStats();
+})();
+(function () {
+  const G = window.__GIU; if (!G) return;
+  const head = () => { document.title = G.t; const s = document.getElementById("ld"); if (s && G.ld) s.textContent = G.ld; };
+  const doc = () => {
+    head();
+    const i = document.querySelector("#view .panel.intro"); if (!i) return;
+    const h3 = i.querySelector("h3");
+    if (G.m && h3 && !document.getElementById("modau")) h3.insertAdjacentHTML("afterend", G.m);
+    if (G.f && !document.getElementById("faq")) i.parentElement.insertAdjacentHTML("beforeend", G.f);
+  };
+  if (window.__DOC) { const v = viewDoc; viewDoc = function (d) { v(d); if (d && d.id === window.__DOC) doc(); }; doc(); }
+  else if (window.__CAT) { const v = viewCat; viewCat = function (k) { v(k); if (k === window.__CAT) head(); }; head(); }
 })();
 if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=9"; document.body.appendChild(s); }
 if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=3"; document.body.appendChild(s); }
