@@ -640,7 +640,7 @@ async function fillCombos(key) {
   try { if (!CBJ) CBJ = await (await fetch("/combos.json", { cache: "no-cache" })).json(); } catch { return; }
   if (document.getElementById("cbsec") !== box) return;
   const L = Object.entries(CBJ).filter(([, c]) => (c.cats || []).includes(key))
-    .sort((a, b) => (a[1].cats.length - b[1].cats.length) || (a[1].price - b[1].price));
+    .sort((a, b) => (ki2ComboRank(a[1].t) - ki2ComboRank(b[1].t)) || (a[1].cats.length - b[1].cats.length) || (a[1].price - b[1].price));
   if (!L.length) return;
   const name = (catInfo(key) || {}).short || "";
   box.innerHTML = `<section class="cbsec"><div class="cbsh"><h2>💰 Combo tiết kiệm ${esc(name)}</h2><span>${L.length} combo · giảm đến ${Math.max(...L.map(x => x[1].off))}% · quét QR 1 lần</span><a href="/combo">Tất cả combo →</a></div>
@@ -651,12 +651,31 @@ async function fillCombos(key) {
   cbBind(box);
 }
 
+/* Đẩy bộ giữa kì 2, rồi cuối kì 2 lên đầu trang danh mục. Hết mùa: đổi KI2_TOP = false */
+const KI2_TOP = true;
+function ki2Rank(title) {
+  if (!KI2_TOP) return 9;
+  const t = norm(title), g = /giua (hoc )?(ki|ky|hk) ?(2|ii)\b|\bghk ?2\b/.test(t), c = /cuoi (hoc )?(ki|ky|hk) ?(2|ii)\b|\bck ?2\b/.test(t);
+  const h = /\bde\b.*(\bhk ?2\b|hoc (ki|ky) (2|ii)\b)/.test(t) && !/unit|bai tap|giao an|hoc ki 1|\bhk ?1\b/.test(t);
+  if (/\d+ de\b/.test(t) && !/^de cuong/.test(t)) { if (g) return 0; if (c) return 2; } // bộ đề
+  if (/^de cuong/.test(t) && g) return 1;
+  if (/^de cuong/.test(t) && c) return 3;
+  return g ? 4 : c || h ? 5 : 9; // đề lẻ
+}
+function ki2ComboRank(title) {
+  if (!KI2_TOP) return 9;
+  const t = norm(title);
+  if (/ca nam|(ki|ky) 1\b/.test(t)) return 9;
+  return /giua (hoc )?(ki|ky) 2\b/.test(t) ? 0 : /cuoi (hoc )?(ki|ky) 2\b/.test(t) ? 1 : 9;
+}
+
 function viewCat(key) {
   const c = catInfo(key);
   if (!c) return; // chờ data.json, giữ nội dung dựng sẵn
   let all = DOCS.filter(d => d.cat === key);
   // Thi vào 10: đề đại trà các tỉnh (form ...) đứng đầu, trước đề chuyên và tài liệu khác
   if (key === "thi-vao-10") { const dt = d => /luyện thi vào 10 Tiếng Anh form/i.test(d.title); all = [...all.filter(dt), ...all.filter(d => !dt(d))]; }
+  all = all.map((d, i) => [ki2Rank(d.title), i, d]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   const types = [...new Set(all.map(d => d.type))];
   const series = [...new Set(all.map(d => d.series).filter(Boolean))];
   const list = all.filter(d => (state.type === "all" || d.type === state.type) && (state.series === "all" || d.series === state.series));
