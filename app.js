@@ -652,7 +652,9 @@ async function fillCombos(key) {
 function viewCat(key) {
   const c = catInfo(key);
   if (!c) return; // chờ data.json, giữ nội dung dựng sẵn
-  const all = DOCS.filter(d => d.cat === key);
+  let all = DOCS.filter(d => d.cat === key);
+  // Thi vào 10: đề đại trà các tỉnh (form ...) đứng đầu, trước đề chuyên và tài liệu khác
+  if (key === "thi-vao-10") { const dt = d => /luyện thi vào 10 Tiếng Anh form/i.test(d.title); all = [...all.filter(dt), ...all.filter(d => !dt(d))]; }
   const types = [...new Set(all.map(d => d.type))];
   const series = [...new Set(all.map(d => d.series).filter(Boolean))];
   const list = all.filter(d => (state.type === "all" || d.type === state.type) && (state.series === "all" || d.series === state.series));
