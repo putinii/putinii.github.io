@@ -6,6 +6,8 @@
 Bài của tailieu ghi vào bai-viet/. Bài của toanhoc, khoahoctn, nguvan ghi vào _mon/<web>/bai-viet/,
 worker của từng web lấy về hiển thị ở <web>.hoclieuxanh.com/bai-viet/ (canonical trỏ về web đó)."""
 import datetime, glob, html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tro
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(G)
 WEB = {
  'tailieu':   dict(ten='Kho Tiếng Anh Free', mon='Tiếng Anh', logo='EN', ga=''),
@@ -20,7 +22,7 @@ vn = lambda d: '/'.join(str(int(x)) if i < 2 else x for i, x in enumerate(d.spli
 hom_nay = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).date().isoformat()
 
 def doc(f):
-    ns = {}; exec(compile(open(f, encoding='utf-8').read(), f, 'exec'), ns); a = ns['A']; a['tep'] = os.path.basename(f)
+    ns = {k: getattr(tro, k) for k in 'P U O V H DA T GK CB L'.split()}; exec(compile(open(f, encoding='utf-8').read(), f, 'exec'), ns); a = ns['A']; a['tep'] = os.path.basename(f)
     assert a['web'] in WEB, f
     assert re.fullmatch('[a-z0-9-]+', a['slug']), (f, a['slug'])
     assert len(a['title']) <= 65, (f, len(a['title']))
