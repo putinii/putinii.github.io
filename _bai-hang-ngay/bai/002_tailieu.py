@@ -55,6 +55,6 @@ faq=[
 ],
 tl_mo='Các bộ dưới đây có phần ngữ pháp Unit 7–9 và bản xem thử trên trang sản phẩm.',
 tl=[('Đề cương ôn tập giữa học kì 2 Tiếng Anh 9 Global Success (Unit 7–9), 200 câu và 2 đề ôn','/tai-lieu/de-cuong-on-tap-giua-hoc-ki-2-tieng-anh-9-global-success-unit-7-9-200-cau-2-de-on-co-ma-tran-dap-an','39.000đ'),
-('Bộ 8 đề kiểm tra giữa kì 2 Tiếng Anh 9 Global Success, có file nghe, đáp án giải thích','/tai-lieu/bo-8-de-kiem-tra-giua-ki-2-tieng-anh-9-global-success-ket-noi-tri-thuc-2026-2027-co-file-nghe-dap-an-giai-thich-ma-tran','59.000đ')],
+('Bộ 20 đề kiểm tra giữa kì 2 Tiếng Anh 9 Global Success, có file nghe, đáp án giải thích','/tai-lieu/bo-8-de-kiem-tra-giua-ki-2-tieng-anh-9-global-success-ket-noi-tri-thuc-2026-2027-co-file-nghe-dap-an-giai-thich-ma-tran','59.000đ')],
 lq=[('/bai-viet/de-thi-giua-ki-2-tieng-anh-9-global-success-2026-2027','Đề thi giữa kì 2 Tiếng Anh 9 Global Success 2026–2027: cấu trúc, phạm vi ôn'),('/bai-viet/bai-tap-bo-tro-tieng-anh-9-global-success','Bài tập bổ trợ Tiếng Anh 9 Global Success')],
 src=[('Sách giáo khoa Tiếng Anh 9 Global Success, Unit 8 và Unit 9',''),('Linguapress: Relative clauses in English','https://linguapress.com/grammar/relative-clauses')])
