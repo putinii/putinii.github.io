@@ -115,14 +115,31 @@
     modal(`<div class="payok">✅</div><h3 style="text-align:center">Thanh toán thành công!</h3>
       <p class="sub" style="text-align:center">Cảm ơn bạn đã ủng hộ Kho Tiếng Anh Free.</p>
       <a class="paybtn" href="${esc(API + info.link)}" rel="nofollow" target="_blank">⬇ Bấm vào đây để tải tài liệu</a>
-      ${info.orderCode ? `<form class="paymail" id="payMail"><label for="payMailI">📧 Gửi link vào email để lưu lại (không bắt buộc)</label>
-        <div><input id="payMailI" type="email" required maxlength="254" autocomplete="email" placeholder="email của thầy cô"><button type="submit">Gửi link</button></div>
-        <p class="paynote" id="payMailT" role="status">Email chỉ dùng để gửi link đơn này, không gửi quảng cáo.</p></form>` : ""}
+      ${info.orderCode ? `<form class="paymail" id="payMail"><label for="payMailI">${info.mail ? "📧 Link đang được gửi vào email của thầy cô" : "📧 Gửi link vào email để lưu lại (không bắt buộc)"}</label>
+        <div><input id="payMailI" type="email" required maxlength="254" autocomplete="email" placeholder="email của thầy cô" value="${esc(info.mail || "")}"><button type="submit">${info.mail ? "Gửi lại" : "Gửi link"}</button></div>
+        <p class="paynote" id="payMailT" role="status">${info.mail ? "Sau vài phút chưa thấy thư (xem cả mục Spam, Quảng cáo), thầy cô bấm Gửi lại." : "Email chỉ dùng để gửi link đơn này, không gửi quảng cáo."}</p></form>` : ""}
       <p class="paynote">💾 Bạn hãy <b>tải tài liệu về máy</b> để dùng lâu dài. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
       <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
     const f = $("#payMail"); if (f) f.onsubmit = e => { e.preventDefault(); mailLink(f, info); };
   }
 
+  // email điền trước khi thanh toán: lưu vào đơn, trả tiền xong máy chủ tự gửi link
+  const MAIL_HINT = "Thanh toán xong, link tự gửi vào email này. Chỉ dùng để gửi link đơn này, không gửi quảng cáo.";
+  let mailQ = Promise.resolve();
+  function saveMail(order, i) {
+    const email = i.value.trim(), t = $("#payMailBT");
+    if (i.dataset.ok === email) return;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { t.textContent = "⚠️ Email chưa đúng, thầy cô kiểm tra lại nhé."; return; }
+    i.dataset.ok = email;
+    mailQ = mailQ.then(async () => {
+      let j = {};
+      try { j = await (await fetch(API + "/api/order/" + order.orderCode + "/mailto", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, key: order.mailKey }) })).json(); } catch {}
+      if (j.ok) { const all = store(); if (all._pending && all._pending.order && all._pending.order.orderCode === order.orderCode) { all._pending.mail = email; save(all); } }
+      if (i.dataset.ok !== email) return;
+      if (!j.ok) delete i.dataset.ok;
+      t.textContent = !j.ok ? "⚠️ " + (j.message || "Chưa lưu được email. Thanh toán xong thầy cô vẫn nhận link ngay tại đây.") : email ? "✅ Đã lưu. Thanh toán xong, link tự gửi tới " + email + "." : MAIL_HINT;
+    });
+  }
   // gửi link của đơn đã thanh toán vào email khách tự nhập
   async function mailLink(f, info) {
     const i = f.querySelector("input"), b = f.querySelector("button"), t = $("#payMailT"), email = i.value.trim();
@@ -150,7 +167,7 @@
         const j = await r.json();
         if (j.status === "PAID") {
           clearInterval(timer);
-          const all = store(); all[doc.id] = { link: j.link, exp: j.exp, orderCode: order.orderCode, maxDownloads: j.maxDownloads }; delete all["_pending"]; save(all);
+          const all = store(); all[doc.id] = { link: j.link, exp: j.exp, orderCode: order.orderCode, maxDownloads: j.maxDownloads, mail: all._pending && all._pending.order && all._pending.order.orderCode === order.orderCode ? all._pending.mail : "" }; delete all["_pending"]; save(all);
           try { window.gtag && gtag("event", "mua_tai_lieu", { value: order.amount, currency: "VND", page_location: location.href });
             window.gtag && gtag("event", "purchase", { transaction_id: String(order.orderCode), value: order.amount, currency: "VND", items: [{ item_id: String(doc.id), item_name: doc.title || (prod && (prod.title || prod.name)) || String(doc.id), item_category: String(doc.id).startsWith("cb-") ? "combo" : "le", price: order.amount, quantity: 1 }] }); } catch {}
           showPaid(doc, all[doc.id]); markBought(doc);
@@ -190,7 +207,7 @@
     const P = await getProducts(), prod = P[pend.docId];
     const doc = { id: pend.docId, title: pend.title || (prod && (prod.title || prod.name)) || "" };
     if (st && st.status === "PAID") {
-      const all = store(); all[doc.id] = { link: st.link, exp: st.exp, orderCode: pend.order.orderCode, maxDownloads: st.maxDownloads }; delete all._pending; save(all);
+      const all = store(); all[doc.id] = { link: st.link, exp: st.exp, orderCode: pend.order.orderCode, maxDownloads: st.maxDownloads, mail: pend.mail }; delete all._pending; save(all);
       showPaid(doc, all[doc.id]); return;
     }
     if (!prod) return;
@@ -239,7 +256,7 @@
       modal(`<h3>Chưa tạo được mã thanh toán</h3><p class="sub">${esc(e.message)}. Bạn thử lại sau ít phút, hoặc nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a>.</p>`);
       return;
     }
-    const all = store(); all._pending = { docId: doc.id, title: doc.title || prod.title || prod.name || "", order, t: Date.now() }; save(all);
+    const all = store(); all._pending = { docId: doc.id, title: doc.title || prod.title || prod.name || "", order, t: Date.now(), mail: (all._pending || {}).mail || "" }; save(all);
     if (retryOf) { try { window.gtag && gtag("event", "thanh_toan_lai", { value: order.amount, currency: "VND", item_id: String(doc.id) }); } catch {} }
     try { window.gtag && gtag("event", "begin_checkout", { value: order.amount, currency: "VND", items: [{ item_id: String(doc.id), item_name: doc.title || prod.title || prod.name || String(doc.id), price: order.amount, quantity: 1 }] }); } catch {}
     showOrder(doc, prod, order, Date.now());
@@ -273,6 +290,9 @@
       <div class="paywait" id="payWait"><i></i>Đang chờ thanh toán… <span id="payCd"></span></div>
       <p class="paynote">Mở app ngân hàng bất kỳ, quét mã QR. Số tiền và nội dung đã điền sẵn, <b>đừng sửa nội dung</b>. Chuyển xong, link tải tự hiện ra sau vài giây.</p>
       ${!mob && order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}
+      ${order.mailKey ? `<div class="paymail"><label for="payMailB">📧 Email nhận link tài liệu (không bắt buộc)</label>
+        <div><input id="payMailB" type="email" maxlength="254" autocomplete="email" placeholder="email của thầy cô" value="${esc((store()._pending || {}).mail || "")}"></div>
+        <p class="paynote" id="payMailBT" role="status">${MAIL_HINT}</p></div>` : ""}
       ${bump}
       <p class="payhelp">💬 Khó thanh toán hoặc muốn chuyển khoản trực tiếp? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener"><b>0388 202 311</b></a>, gửi tài liệu ngay.</p>`);
     const box = $("#payQr");
@@ -284,6 +304,12 @@
     document.querySelectorAll("#payOv [data-cp]").forEach(b => b.onclick = () => copyText(b));
     const bb = document.querySelector("[data-bump]");
     if (bb) bb.onclick = () => { const cid = bb.dataset.bump, x = P[cid]; try { window.gtag && gtag("event", "nang_cap_combo", { combo_id: cid, page_location: location.href }); } catch {} buy({ id: cid, title: x.title }, x); };
+    const mi = $("#payMailB");
+    if (mi) {
+      let w = null; const go = () => { clearTimeout(w); saveMail(order, mi); };
+      mi.oninput = () => { clearTimeout(w); w = setTimeout(go, 1200); }; mi.onchange = go;
+      if (mi.value) go();
+    }
     poll(doc, order, prod, t0);
   }
 
