@@ -360,7 +360,7 @@
       if (box) {
         box.querySelectorAll("h3").forEach(h => { if (/Tải về miễn phí/.test(h.textContent)) h.textContent = "Mua tài liệu"; });
         box.querySelectorAll(".mini").forEach(m => m.style.display = "none");
-        if (!box.querySelector(".paylock")) (box.querySelector(".paydemo") || box.querySelector(".paycbq") || nb).insertAdjacentHTML("afterend", `<div class="paylock">Đây là bộ tài liệu tự soạn có thu phí ${vnd(prod.price)}/lượt mua. Phần lớn tài liệu khác trên web vẫn <b>tải miễn phí</b>.</div>`);
+        if (!box.querySelector(".paylock")) (box.querySelector(".paydemo") || box.querySelector(".paycbq") || nb).insertAdjacentHTML("afterend", `<div class="paylock">Đây là bộ tài liệu ${/^btbt2026-/.test(window.__DOC || "") ? "" : "tự soạn "}có thu phí ${vnd(prod.price)}/lượt mua. Phần lớn tài liệu khác trên web vẫn <b>tải miễn phí</b>.</div>`);
       }
     });
     extras(doc, prod, P);
