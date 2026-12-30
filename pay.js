@@ -124,7 +124,7 @@
   }
 
   // email điền trước khi thanh toán: lưu vào đơn, trả tiền xong máy chủ tự gửi link
-  const MAIL_HINT = "Thanh toán xong, link tự gửi vào email này. Chỉ dùng để gửi link đơn này, không gửi quảng cáo.";
+  const MAIL_HINT = "Trả tiền xong link tự gửi vào đây. Không gửi quảng cáo.";
   let mailQ = Promise.resolve();
   function saveMail(order, i) {
     const email = i.value.trim(), t = $("#payMailBT");
@@ -277,6 +277,9 @@
       <p class="paynote" style="text-align:center;margin-top:0">Hoặc lưu ảnh mã QR bên dưới, rồi mở app ngân hàng chọn quét ảnh.</p>` : "";
     modal(`<h3>Mua trọn bộ tài liệu – ${vnd(order.amount)}</h3>
       <p class="sub">${esc(doc.title || prod.name)}</p>
+      ${order.mailKey ? `<div class="paymail"><label for="payMailB">📧 Email nhận link tài liệu (không bắt buộc)</label>
+        <div><input id="payMailB" type="email" maxlength="254" autocomplete="email" placeholder="email của thầy cô" value="${esc((store()._pending || {}).mail || "")}"></div>
+        <p class="paynote" id="payMailBT" role="status">${MAIL_HINT}</p></div>` : ""}
       ${mobBtns}
       <div class="payqr" id="payQr"></div>
       ${mob ? `<button class="paybtn alt" type="button" id="paySaveQr">⬇ Lưu ảnh mã QR</button><p class="paynote" id="payQrTip" style="text-align:center"></p>` : ""}
@@ -290,9 +293,6 @@
       <div class="paywait" id="payWait"><i></i>Đang chờ thanh toán… <span id="payCd"></span></div>
       <p class="paynote">Mở app ngân hàng bất kỳ, quét mã QR. Số tiền và nội dung đã điền sẵn, <b>đừng sửa nội dung</b>. Chuyển xong, link tải tự hiện ra sau vài giây.</p>
       ${!mob && order.checkoutUrl ? `<a class="paybtn alt" href="${esc(order.checkoutUrl)}" target="_blank" rel="noopener">Mở trang thanh toán (trên điện thoại)</a>` : ""}
-      ${order.mailKey ? `<div class="paymail"><label for="payMailB">📧 Email nhận link tài liệu (không bắt buộc)</label>
-        <div><input id="payMailB" type="email" maxlength="254" autocomplete="email" placeholder="email của thầy cô" value="${esc((store()._pending || {}).mail || "")}"></div>
-        <p class="paynote" id="payMailBT" role="status">${MAIL_HINT}</p></div>` : ""}
       ${bump}
       <p class="payhelp">💬 Khó thanh toán hoặc muốn chuyển khoản trực tiếp? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener"><b>0388 202 311</b></a>, gửi tài liệu ngay.</p>`);
     const box = $("#payQr");

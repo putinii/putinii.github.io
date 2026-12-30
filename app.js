@@ -1674,7 +1674,7 @@ route();
   if (window.__DOC) { const v = viewDoc; viewDoc = function (d) { v(d); if (d && d.id === window.__DOC) doc(); }; doc(); }
   else if (window.__CAT) { const v = viewCat; viewCat = function (k) { v(k); if (k === window.__CAT) head(); }; head(); }
 })();
-if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=11"; document.body.appendChild(s); }
+if (CONFIG.payApi) { const s = document.createElement("script"); s.src = "/pay.js?v=12"; document.body.appendChild(s); }
 if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead.js?v=3"; document.body.appendChild(s); }
 
 ;/* ===== Ảnh đại diện lớn trên trang tài liệu (thay biểu tượng cạnh tiêu đề) ===== */
