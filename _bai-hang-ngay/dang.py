@@ -3,7 +3,7 @@
   python3 -B _bai-hang-ngay/dang.py           đăng bài kế tiếp (hôm nay đã đăng thì thôi)
   python3 -B _bai-hang-ngay/dang.py --lai     chỉ dựng lại các bài đã đăng (sau khi sửa nội dung)
   python3 -B _bai-hang-ngay/dang.py --thu DIR dựng thử mọi bài trong hàng chờ ra DIR, không đăng
-Bài của tailieu ghi vào bai-viet/. Bài của toanhoc, khoahoctn, nguvan ghi vào mon/<web>/bai-viet/,
+Bài của tailieu ghi vào bai-viet/. Bài của toanhoc, khoahoctn, nguvan ghi vào _mon/<web>/bai-viet/,
 worker của từng web lấy về hiển thị ở <web>.hoclieuxanh.com/bai-viet/ (canonical trỏ về web đó)."""
 import datetime, glob, html, json, os, re, sys
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(G)
@@ -105,7 +105,7 @@ def dung(ds, ra=None):
     """ds: bài kèm 'ngay'. ra: thư mục dựng thử."""
     for a in ds:
         w = a['web']; t = trang(w, f"/bai-viet/{a['slug']}", a['title'], a['desc'], ld(a, a['ngay']), than(a, a['ngay'], ds))
-        ghi((f"{ra}/{w}" if ra else R if w == 'tailieu' else f'{R}/mon/{w}') + f"/bai-viet/{a['slug']}.html", t)
+        ghi((f"{ra}/{w}" if ra else R if w == 'tailieu' else f'{R}/_mon/{w}') + f"/bai-viet/{a['slug']}.html", t)
     if ra: return
     for w in WEB:
         L = [a for a in ds if a['web'] == w][::-1]
@@ -129,8 +129,8 @@ def dung(ds, ra=None):
             continue
         t = f"Bài viết môn {WEB[w]['mon']}: kiến thức trọng tâm, cách làm bài"; d = f"Bài viết môn {WEB[w]['mon']} do Học Liệu Xanh biên soạn: tóm tắt lý thuyết, ví dụ có lời giải, lỗi hay gặp, bài tự luyện có đáp án."
         data = {"@context": "https://schema.org", "@type": "CollectionPage", "name": t, "description": d, "url": goc(w) + "/bai-viet/", "inLanguage": "vi"}
-        ghi(f'{R}/mon/{w}/bai-viet/index.html', trang(w, '/bai-viet/', t, d, data, f'<div class="crumb"><a href="/">Trang chủ</a> › Bài viết</div><h1>{t}</h1><p>Mỗi bài gồm lý thuyết ngắn gọn, ví dụ có lời giải, lỗi hay gặp và bài tự luyện có đáp án.</p><ul>{muc}</ul>', 'website'))
-        ghi(f'{R}/mon/{w}/bai-viet/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{goc(w)}{p}</loc><lastmod>{n}</lastmod></url>\n' for p, n in [('/bai-viet/', L[0]['ngay'])] + [(f"/bai-viet/{a['slug']}", a.get('sua', a['ngay'])) for a in L]) + '</urlset>\n')
+        ghi(f'{R}/_mon/{w}/bai-viet/index.html', trang(w, '/bai-viet/', t, d, data, f'<div class="crumb"><a href="/">Trang chủ</a> › Bài viết</div><h1>{t}</h1><p>Mỗi bài gồm lý thuyết ngắn gọn, ví dụ có lời giải, lỗi hay gặp và bài tự luyện có đáp án.</p><ul>{muc}</ul>', 'website'))
+        ghi(f'{R}/_mon/{w}/bai-viet/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{goc(w)}{p}</loc><lastmod>{n}</lastmod></url>\n' for p, n in [('/bai-viet/', L[0]['ngay'])] + [(f"/bai-viet/{a['slug']}", a.get('sua', a['ngay'])) for a in L]) + '</urlset>\n')
 
 if __name__ == '__main__':
     tat = [doc(f) for f in sorted(glob.glob(G + '/bai/*.py'))]

@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '43 23 * * *'   # 6h43 sáng giờ Việt Nam
   workflow_dispatch:
+  push:   # thêm bài hoặc sửa công cụ thì chạy ngay; hôm nay đã đăng rồi thì không đăng thêm
+    branches: [main]
+    paths: ['_bai-hang-ngay/bai/**', '.github/workflows/dang-bai-hang-ngay.yml']
 permissions:
   contents: write
   pages: write
