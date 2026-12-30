@@ -674,7 +674,7 @@ function viewCat(key) {
   if (!c) return; // chờ data.json, giữ nội dung dựng sẵn
   let all = DOCS.filter(d => d.cat === key);
   // Thi vào 10: đề đại trà các tỉnh (form ...) đứng đầu, trước đề chuyên và tài liệu khác
-  if (key === "thi-vao-10") { const dt = d => /luyện thi vào 10 Tiếng Anh form/i.test(d.title); all = [...all.filter(dt), ...all.filter(d => !dt(d))]; }
+  if (key === "thi-vao-10") { const dt = d => /luyện thi vào 10 Tiếng Anh (?!.*sưu tầm).*2027/i.test(d.title); all = [...all.filter(dt), ...all.filter(d => !dt(d))]; }
   all = all.map((d, i) => [ki2Rank(d.title), i, d]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   const types = [...new Set(all.map(d => d.type))];
   const series = [...new Set(all.map(d => d.series).filter(Boolean))];
@@ -1265,7 +1265,7 @@ route();
     if (f.p.t) stats.push(f.p.t + plus(f) + " tệp");
     if (f.p.sc) stats.push(f.p.sc + " thư mục");
     if (d.date) stats.push("Cập nhật " + d.date.split("-").reverse().join("/"));
-    if (f.p.d) return f.p.d.map(x => "<p>" + esc(x) + "</p>").join("")
+    if (f.p.d) return f.p.d.map(x => x.startsWith("## ") ? '<h4 style="margin:16px 0 4px">' + esc(x.slice(3)) + "</h4>" : x.startsWith("* ") ? '<ul class="tips">' + x.slice(2).split("\n").map(i => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "<p>" + esc(x) + "</p>").join("")
       + (stats.length ? '<div class="stats">' + stats.map(s => "<span>" + esc(s) + "</span>").join("") + "</div>" : "")
       + (f.p.h ? '<h4 style="margin:16px 0 4px">Điểm nổi bật</h4><ul class="hl">' + f.p.h.map(h => "<li>" + esc(h) + "</li>").join("") + "</ul>" : "")
       + '<h4 style="margin:16px 0 4px">Gợi ý sử dụng hiệu quả</h4><ul class="tips">' + (TIPS[d.type] || TIPS.khac).map(t => "<li>" + t + "</li>").join("") + "</ul>";
