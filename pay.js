@@ -42,7 +42,7 @@
   .paybox .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:#64748b}
   .payqr{display:flex;justify-content:center;padding:10px;border:1px solid #e2e8f0;border-radius:14px;margin:6px 0 12px}
   .payrows div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e2e8f0}.payrows span{color:#64748b}
-  .payrows b{text-align:right}.paycp{border:1px solid #86efac;background:#f0fdf4;color:#166534;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;cursor:pointer;margin-left:6px;font-family:inherit}.paywait{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 4px;color:#0f766e;font-weight:600}
+  .payrows b{text-align:right}.paycp{border:1px solid #86efac;background:#f0fdf4;color:#166534;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;cursor:pointer;margin-left:6px;font-family:inherit}.paymail{margin:12px 0;padding:12px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px}.paymail label{font-weight:600;font-size:14px}.paymail div{display:flex;gap:8px;margin-top:8px}.paymail input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd5e1;border-radius:10px}.paymail button{border:0;border-radius:10px;background:#0f766e;color:#fff;font:inherit;font-weight:700;padding:10px 14px;cursor:pointer;white-space:nowrap}.paymail button:disabled{opacity:.6}.paywait{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 4px;color:#0f766e;font-weight:600}
   .paywait i{width:14px;height:14px;border:2px solid #99f6e4;border-top-color:#0f766e;border-radius:50%;animation:payspin 1s linear infinite}
   @keyframes payspin{to{transform:rotate(360deg)}}
   .paybtn{display:block;text-align:center;background:#16a34a;color:#fff!important;border-radius:12px;padding:13px;font-weight:700;text-decoration:none;margin:12px 0 6px;border:0;width:100%;font-size:16px;cursor:pointer}
@@ -114,9 +114,26 @@
   function showPaid(doc, info) {
     modal(`<div class="payok">✅</div><h3 style="text-align:center">Thanh toán thành công!</h3>
       <p class="sub" style="text-align:center">Cảm ơn bạn đã ủng hộ Kho Tiếng Anh Free.</p>
-      <a class="paybtn" href="${esc(API + info.link)}" rel="nofollow" target="_blank">⬇ Mở link tải tài liệu</a>
+      <a class="paybtn" href="${esc(API + info.link)}" rel="nofollow" target="_blank">⬇ Bấm vào đây để tải tài liệu</a>
+      ${info.orderCode ? `<form class="paymail" id="payMail"><label for="payMailI">📧 Gửi link vào email để lưu lại (không bắt buộc)</label>
+        <div><input id="payMailI" type="email" required maxlength="254" autocomplete="email" placeholder="email của thầy cô"><button type="submit">Gửi link</button></div>
+        <p class="paynote" id="payMailT" role="status">Email chỉ dùng để gửi link đơn này, không gửi quảng cáo.</p></form>` : ""}
       <p class="paynote">💾 Bạn hãy <b>tải tài liệu về máy</b> để dùng lâu dài. Link đã được lưu trên trình duyệt này, quay lại trang tài liệu là thấy nút tải lại.</p>
       <p class="paynote">Gặp lỗi khi tải? Nhắn Zalo <a href="https://zalo.me/0388202311" target="_blank" rel="noopener">0388 202 311</a> kèm mã đơn <b>${esc(info.orderCode || "")}</b>.</p>`);
+    const f = $("#payMail"); if (f) f.onsubmit = e => { e.preventDefault(); mailLink(f, info); };
+  }
+
+  // gửi link của đơn đã thanh toán vào email khách tự nhập
+  async function mailLink(f, info) {
+    const i = f.querySelector("input"), b = f.querySelector("button"), t = $("#payMailT"), email = i.value.trim();
+    b.disabled = true; b.textContent = "Đang gửi…";
+    let j = {};
+    try {
+      j = await (await fetch(API + "/api/order/" + info.orderCode + "/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, link: info.link }) })).json();
+    } catch {}
+    b.disabled = false; b.textContent = j.ok ? "Gửi lại" : "Gửi link";
+    t.textContent = j.ok ? "✅ Đã gửi link tới " + email + ". Chưa thấy thì thầy cô xem cả mục Spam hoặc Quảng cáo." : "⚠️ " + (j.message || "Chưa gửi được, thầy cô thử lại hoặc bấm nút tải ở trên.");
+    if (j.ok) { try { window.gtag && gtag("event", "gui_link_email", { transaction_id: String(info.orderCode) }); } catch {} }
   }
 
   function poll(doc, order, prod, created) {
