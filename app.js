@@ -64,7 +64,7 @@ const EXAMS = [
   { key: "ielts", name: "IELTS", icon: "🌍", color: "#e3ecff", desc: "Du học, xét tuyển & miễn thi ngoại ngữ" },
   { key: "toeic", name: "TOEIC", icon: "💼", color: "#e2f5ef", desc: "Chuẩn đầu ra đại học, tuyển dụng doanh nghiệp" },
   { key: "vstep", name: "VSTEP (B1–C1)", icon: "🇻🇳", color: "#fff0d9", desc: "Chứng chỉ 6 bậc của Bộ GD&ĐT" },
-  { key: "cambridge-yle", name: "Starters · Movers · Flyers", icon: "🧸", color: "#ffe6ef", desc: "Cambridge cho học sinh tiểu học" },
+  { key: "cambridge-yle", name: "Starters · Movers · Flyers · KET · PET", icon: "🧸", color: "#ffe6ef", desc: "Bộ bài dạy luyện thi chứng chỉ Cambridge cho học sinh tiểu học và THCS" },
   { key: "luyen-nghe", name: "Luyện nghe", icon: "🎧", color: "#e0f4fb", desc: "File nghe, bài nghe chép chính tả, luyện nghe theo chủ đề" },
   { key: "ky-nang", name: "Ngữ pháp & kỹ năng", icon: "🔤", color: "#eef2f6", desc: "Ngữ pháp, từ vựng, đọc – viết dùng cho nhiều lớp" },
   { key: "game-day-hoc", name: "Kho game dạy học", icon: "🎮", color: "#ffe6f4", desc: "Game trực tuyến chơi ngay trên máy chiếu và game PowerPoint tải về miễn phí — khởi động, ôn tập, kiểm tra bài cũ cho mọi tiết học" },
