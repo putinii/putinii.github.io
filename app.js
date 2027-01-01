@@ -1293,7 +1293,7 @@ route();
     _viewDoc(d);
     const intro = document.querySelector(".panel.intro");
     if (intro) {
-      intro.innerHTML = "<h3>Giới thiệu bộ tài liệu</h3>" + introHTML(d);
+      intro.innerHTML = "<h3>Giới thiệu bộ tài liệu</h3>" + (((PV.__box || {})[(PV[d.id] || {}).bx] || [])[0] || "") + introHTML(d);
       intro.insertAdjacentHTML("beforebegin", galHTML(d));
       const info = intro.nextElementSibling;
       if (info) info.insertAdjacentHTML("beforebegin", treeHTML(d));
