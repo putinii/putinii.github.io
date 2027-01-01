@@ -877,6 +877,7 @@ function openDonate(dl) {
         <button type="button" class="cpshare" data-share="copy" data-url="${esc(shareUrl)}">🔗 Chép link</button></div>
         <small>Chia sẻ lên trang cá nhân hoặc nhóm giáo viên đều được. Không bắt buộc, bạn vẫn tải bình thường.</small></div>
       <a class="dl" href="${esc(dl.url)}" target="_blank" rel="noopener" id="goDl">⬇ Tiếp tục tải xuống${dl.size ? `<small>${esc(dl.size)}</small>` : ""}</a>
+      <a class="dl" data-kho href="https://drive.google.com/drive/folders/1uF3vpCWAwxmLrUG1GZShGX8tj8HXhL5D" target="_blank" rel="noopener" style="background:#1d4ed8;margin-top:10px">📁 Tải thêm: kho tài liệu miễn phí<small>Thư mục Google Drive</small></a>
       <span class="later">Chưa tiện ủng hộ cũng không sao — bạn vẫn tải bình thường 💚</span>
       ${/uc\?export=download/.test(dl.url) ? "" : `<p class="mtip">📱 Trên điện thoại: mở thư mục, bấm <b>⋮</b> cạnh tệp cần lấy → <b>Tải xuống</b> (hoặc mở bằng app Google Drive).</p>`}
       ${svcBanner("popup-tai", true)}`;
@@ -1733,3 +1734,6 @@ if (CONFIG.leadApi) { const s = document.createElement("script"); s.src = "/lead
     }
   };
 })();
+
+/* ---------- Khung link Drive kèm khi tải miễn phí (nút tải nằm thẳng trên trang) ---------- */
+(function () { const s = document.createElement("script"); s.src = "/tai-free.js"; s.async = true; document.head.appendChild(s); })();
