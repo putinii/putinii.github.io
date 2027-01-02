@@ -1,7 +1,9 @@
 name: Đăng bài hằng ngày
 on:
   schedule:
-    - cron: '43 23 * * *'   # 6h43 sáng giờ Việt Nam
+    # GitHub thường chạy trễ khoảng 4 giờ nên đặt 0h23 giờ VN; lượt 6h43 là dự phòng (mỗi ngày chỉ đăng 1 bài).
+    - cron: '23 17 * * *'
+    - cron: '43 23 * * *'
   workflow_dispatch:
   push:   # thêm bài hoặc sửa công cụ thì chạy ngay; hôm nay đã đăng rồi thì không đăng thêm
     branches: [main]
